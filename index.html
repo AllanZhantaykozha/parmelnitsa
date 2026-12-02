@@ -3,403 +3,181 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Пармельница — онлайн-бронирование</title>
-<style>
-  :root{
-    --bg:#14100d; --card:#1f1914; --card2:#2a221b; --line:#3a2f25;
-    --text:#f3ebe2; --muted:#a8998a; --accent:#e0893a; --accent2:#f2b56b;
-    --busy:#3a302a; --ok:#5cb87a; --r:14px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:720px;margin:0 auto;padding:0 16px 120px}
-  header.hero{padding:40px 16px 28px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,#4a2a14 0%,var(--bg) 70%)}
-  .hero h1{font-size:34px;letter-spacing:.5px}
-  .hero p{color:var(--muted);margin-top:6px}
-  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-  .badge{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}
-  .badge b{color:var(--accent2)}
-  section{margin-top:28px}
-  h2{font-size:18px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
-  h2 .n{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#1a0f05;font-size:14px;display:grid;place-items:center;font-weight:700}
-  .rooms{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .room{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:0 0 14px;cursor:pointer;overflow:hidden;transition:border-color .15s,transform .15s;text-align:left;color:inherit;font:inherit}
-  .room:active{transform:scale(.98)}
-  .room.sel{border-color:var(--accent)}
-  .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-3px;margin-right:6px}
-  .ic-lg{width:40px;height:40px;stroke-width:1.5;margin:0;color:var(--accent2)}
-  .room:nth-child(2) .ic-lg{color:#8fd0e0}
-  .ok .ic{margin:0}
-  .badge{display:inline-flex;align-items:center}
-  .cap{display:flex;align-items:center;margin-top:4px}
-  .room .ph{height:92px;background:linear-gradient(135deg,#6b3a18,#2b1a0e);display:grid;place-items:center}
-  .room:nth-child(2) .ph{background:linear-gradient(135deg,#1f4a5a,#10222b)}
-  .room h3{font-size:16px;padding:10px 12px 2px}
-  .room p{font-size:12.5px;color:var(--muted);padding:0 12px}
-  .room .price{color:var(--accent2);font-weight:600;font-size:14px;padding:6px 12px 0}
-  .scroller{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
-  .scroller::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center;cursor:pointer;min-width:62px;color:inherit;font:inherit}
-  .chip small{display:block;color:var(--muted);font-size:11px}
-  .chip b{font-size:17px}
-  .chip.sel{border-color:var(--accent);background:var(--card2)}
-  .dur{display:flex;gap:8px;flex-wrap:wrap}
-  .dur .chip{min-width:70px;padding:10px 12px}
-  .slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-  .slot{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;text-align:center;font-size:14px;cursor:pointer;color:inherit;font:inherit;font-size:14px}
-  .slot.busy{background:var(--busy);color:#6d6058;text-decoration:line-through;cursor:not-allowed;border-color:transparent}
-  .slot.sel{background:var(--accent);color:#1a0f05;border-color:var(--accent);font-weight:600}
-  .slot.range{background:#5a3a1c;border-color:var(--accent)}
-  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:10px}
-  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
-  .err{color:#ff8a7a;font-size:13px;margin-top:8px;min-height:18px}
-  .extras{display:grid;gap:8px}
-  .extra{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
-  .extra input{width:20px;height:20px;accent-color:var(--accent)}
-  .extra span small{color:var(--muted);display:block;font-size:12px}
-  .counter{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;justify-content:space-between}
-  .counter button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:20px;cursor:pointer}
-  .counter b{font-size:18px;min-width:24px;text-align:center}
-  label.f{display:block;margin-bottom:10px}
-  label.f span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
-  input.t,textarea.t{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--text);font-size:16px;font-family:inherit}
-  input.t:focus,textarea.t:focus{outline:none;border-color:var(--accent)}
-  .remember{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
-  .remember input{accent-color:var(--accent)}
-  .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(20,16,13,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-  .bar .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
-  .bar .sum{flex:1;font-size:13px;color:var(--muted)}
-  .bar .sum b{display:block;font-size:20px;color:var(--text)}
-  .btn{background:var(--accent);color:#1a0f05;border:none;border-radius:12px;padding:14px 22px;font-size:16px;font-weight:700;cursor:pointer}
-  .btn:disabled{opacity:.4;cursor:not-allowed}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
-  .modal.show{display:flex}
-  .modal .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;max-width:420px;width:100%}
-  .modal h3{font-size:20px;margin-bottom:6px}
-  .modal .ok{width:54px;height:54px;border-radius:50%;background:var(--ok);display:grid;place-items:center;font-size:28px;margin-bottom:12px;color:#0d2416}
-  .modal dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;margin:14px 0}
-  .modal dt{color:var(--muted)}
-  .modal .row{display:flex;gap:8px;margin-top:8px}
-  .modal .row .btn{flex:1}
-  .ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
-  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:36px}
-  footer a{color:var(--accent2)}
-  .demo{background:#3a2a10;color:var(--accent2);text-align:center;font-size:12px;padding:6px}
-  @media (max-width:420px){.slots{grid-template-columns:repeat(4,1fr)}.hero h1{font-size:28px}}
-</style>
+<title>Пармельница — сауны в Кокшетау, онлайн-бронирование</title>
+<meta name="description" content="Две сауны в Кокшетау: парная на дровах, купель, бассейн, караоке. Свободное время и онлайн-бронирование.">
+<meta name="theme-color" content="#1F3B33">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<div class="demo">Демо-версия · цены и занятость условные</div>
-<header class="hero">
-  <h1>Пармельница</h1>
-  <p>Две сауны на выбор · Кокшетау, ул. Наурызбай батыра, 63г</p>
-  <div class="badges">
-    <span class="badge"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="color:var(--accent2)"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z"/></svg><b>4.8</b> · 227 оценок</span>
-    <span class="badge"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Круглосуточно</span>
-    <span class="badge">от <b>8 000 ₸</b>/час</span>
+<div class="demo" id="demoBanner" hidden>Демо-версия сайта: цены, отзывы и занятость условные</div>
+
+<header class="nav">
+  <div class="container nav-in">
+    <a class="logo" href="#top" id="logo">Пармельница</a>
+    <nav class="links" aria-label="Разделы">
+      <a href="#rooms">Сауны</a>
+      <a href="#about">О нас</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <a class="nav-phone" id="navPhone" href="#"></a>
+    <a class="btn btn-light" href="#book">Забронировать</a>
   </div>
 </header>
 
-<div class="wrap">
-  <section>
-    <h2><span class="n">1</span>Выберите сауну</h2>
-    <div class="rooms" id="rooms"></div>
-  </section>
+<main id="top">
+  <section class="hero">
+    <div class="container">
+      <h1 id="heroTitle">Пармельница</h1>
+      <div class="hero-row">
+        <p class="hero-sub" id="heroSub"></p>
+        <ul class="hero-facts" id="heroFacts"></ul>
+      </div>
 
-  <section>
-    <h2><span class="n">2</span>Дата</h2>
-    <div class="scroller" id="dates"></div>
-  </section>
-
-  <section>
-    <h2><span class="n">3</span>Сколько часов</h2>
-    <div class="dur" id="durs"></div>
-  </section>
-
-  <section>
-    <h2><span class="n">4</span>Время начала</h2>
-    <div class="slots" id="slots"></div>
-    <div class="legend">
-      <span><i style="background:var(--card);border:1px solid var(--line)"></i>Свободно</span>
-      <span><i style="background:var(--busy)"></i>Занято</span>
-      <span><i style="background:var(--accent)"></i>Ваше время</span>
-    </div>
-    <div class="err" id="slotErr"></div>
-  </section>
-
-  <section>
-    <h2><span class="n">5</span>Гости и дополнительно</h2>
-    <div class="counter" style="margin-bottom:10px">
-      <span>Количество гостей</span>
-      <div style="display:flex;align-items:center;gap:12px">
-        <button type="button" id="gMinus" aria-label="Меньше гостей">−</button>
-        <b id="guests">4</b>
-        <button type="button" id="gPlus" aria-label="Больше гостей">+</button>
+      <div class="live" aria-labelledby="liveTitle">
+        <div class="live-head">
+          <h2 id="liveTitle">Свободное время сегодня</h2>
+          <div class="live-legend"><span class="lg free"></span>свободно <span class="lg busy"></span>занято</div>
+        </div>
+        <div id="liveRows"></div>
+        <div class="axis" aria-hidden="true"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div>
+        <p class="live-hint">Нажмите на свободный час, чтобы начать бронирование с этого времени.</p>
       </div>
     </div>
-    <div class="extras" id="extras"></div>
   </section>
 
-  <section>
-    <h2><span class="n">6</span>Контакты</h2>
-    <label class="f"><span>Имя</span><input class="t" id="name" autocomplete="name" placeholder="Как к вам обращаться"></label>
-    <label class="f"><span>Телефон</span><input class="t" id="phone" type="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __"></label>
-    <label class="f"><span>Комментарий</span><textarea class="t" id="comment" rows="2" placeholder="Пожелания (необязательно)"></textarea></label>
-    <label class="remember"><input type="checkbox" id="remember" checked> Запомнить мои данные на этом устройстве</label>
-    <div class="err" id="formErr"></div>
+  <section class="block" id="rooms">
+    <div class="container">
+      <h2 class="h2">Две сауны</h2>
+      <div class="rooms" id="roomList"></div>
+    </div>
   </section>
 
-  <footer>
-    Нужна помощь? <a href="#" id="waHelp">Написать в WhatsApp</a><br>
-    Работаем 24/7 · Бронь подтверждается администратором
-  </footer>
-</div>
+  <section class="block about" id="about">
+    <div class="container about-in">
+      <div>
+        <h2 class="h2" id="aboutTitle"></h2>
+        <div class="about-text" id="aboutText"></div>
+      </div>
+      <ul class="features" id="features"></ul>
+    </div>
+  </section>
 
-<div class="bar">
-  <div class="in">
-    <div class="sum" id="sum">Выберите время<b>—</b></div>
-    <button class="btn" id="submit" disabled>Забронировать</button>
+  <section class="block book" id="book">
+    <div class="container">
+      <h2 class="h2">Бронирование</h2>
+      <div class="book-grid">
+        <form class="steps" id="bookForm" novalidate>
+          <fieldset>
+            <legend><span class="n">1</span>Сауна</legend>
+            <div class="seg" id="roomPick"></div>
+          </fieldset>
+          <fieldset>
+            <legend><span class="n">2</span>Дата</legend>
+            <div class="dates" id="datePick"></div>
+          </fieldset>
+          <fieldset>
+            <legend><span class="n">3</span>Сколько часов</legend>
+            <div class="seg" id="durPick"></div>
+          </fieldset>
+          <fieldset>
+            <legend><span class="n">4</span>Время начала</legend>
+            <div class="slots" id="slotPick"></div>
+            <p class="err" id="slotErr" role="alert"></p>
+          </fieldset>
+          <fieldset>
+            <legend><span class="n">5</span>Гости и дополнительно</legend>
+            <div class="counter">
+              <span>Гостей</span>
+              <div class="counter-c">
+                <button type="button" id="gMinus" aria-label="Меньше гостей">−</button>
+                <output id="guests">2</output>
+                <button type="button" id="gPlus" aria-label="Больше гостей">+</button>
+              </div>
+              <small id="guestMax"></small>
+            </div>
+            <div class="extras" id="extraPick"></div>
+          </fieldset>
+          <fieldset>
+            <legend><span class="n">6</span>Контакты</legend>
+            <div class="two">
+              <label class="f"><span>Имя</span><input id="name" autocomplete="name" placeholder="Как к вам обращаться"></label>
+              <label class="f"><span>Телефон</span><input id="phone" type="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __"></label>
+            </div>
+            <label class="f"><span>Комментарий</span><textarea id="comment" rows="2" placeholder="Необязательно"></textarea></label>
+            <label class="check"><input type="checkbox" id="remember" checked> Запомнить имя и телефон на этом устройстве</label>
+            <p class="err" id="formErr" role="alert"></p>
+          </fieldset>
+        </form>
+
+        <aside class="summary" id="summary" aria-live="polite">
+          <h3>Ваша бронь</h3>
+          <dl id="sumList"></dl>
+          <div class="total"><span>Итого</span><b id="sumTotal">—</b></div>
+          <button class="btn btn-main" id="submit" type="button" disabled>Отправить заявку</button>
+          <p class="note">Оплата на месте. Администратор подтвердит бронь в WhatsApp.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="block reviews" id="reviews">
+    <div class="container">
+      <div class="rev-head">
+        <h2 class="h2">Отзывы гостей</h2>
+        <p class="rating" id="ratingLine"></p>
+      </div>
+      <div class="rev-list" id="revList"></div>
+    </div>
+  </section>
+
+  <section class="block contacts" id="contacts">
+    <div class="container contacts-in">
+      <div>
+        <h2 class="h2">Как нас найти</h2>
+        <dl class="cdl" id="contactList"></dl>
+        <div class="c-btns">
+          <a class="btn btn-main" id="waBtn" href="#" target="_blank" rel="noopener">Написать в WhatsApp</a>
+          <a class="btn btn-ghost" id="routeBtn" href="#" target="_blank" rel="noopener">Маршрут в 2ГИС</a>
+        </div>
+      </div>
+      <div class="map"><iframe id="map" title="Карта" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container foot-in">
+    <span id="footName">Пармельница</span>
+    <span id="footAddr"></span>
+    <a href="admin.html" class="foot-admin">Вход для администратора</a>
   </div>
+</footer>
+
+<div class="mbar" id="mbar">
+  <div><small id="mbarText">Выберите время</small><b id="mbarTotal">—</b></div>
+  <a class="btn btn-main" href="#book" id="mbarBtn">Забронировать</a>
 </div>
 
-<div class="modal" id="modal" role="dialog" aria-modal="true">
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
   <div class="box">
-    <div class="ok"><svg class="ic" viewBox="0 0 24 24" style="width:28px;height:28px;stroke-width:2.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <h3>Заявка отправлена</h3>
-    <p style="color:var(--muted);font-size:14px">Администратор подтвердит бронь в WhatsApp в течение 10 минут.</p>
-    <dl id="summary"></dl>
-    <div class="row">
-      <button class="btn ghost" id="close">Готово</button>
-      <button class="btn" id="resend">Открыть WhatsApp</button>
+    <div class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 id="mTitle">Заявка отправлена</h3>
+    <p class="muted">Администратор подтвердит бронь в WhatsApp. Если сообщение не открылось автоматически, нажмите «Отправить в WhatsApp».</p>
+    <dl id="mList"></dl>
+    <div class="m-btns">
+      <button class="btn btn-ghost" id="mClose" type="button">Готово</button>
+      <a class="btn btn-main" id="mWa" href="#" target="_blank" rel="noopener">Отправить в WhatsApp</a>
     </div>
   </div>
 </div>
 
-<script>
-/* ===== НАСТРОЙКИ (заменить перед показом/запуском) ===== */
-const CONFIG = {
-  // Номер админа для заявок в формате 77XXXXXXXXX. Для теста поставьте СВОЙ номер.
-  ADMIN_WHATSAPP: "77028974150",
-  // Telegram: заявки в бот. Токен НЕЛЬЗЯ хранить на фронте в продакшене —
-  // укажите URL своего бэкенда/прокси, который сам отправит сообщение в бот.
-  TELEGRAM_PROXY_URL: "",   // напр. "https://api.example.kz/booking"
-  MIN_HOURS: 2,
-  DAYS_AHEAD: 14,
-  COOKIE_DAYS: 180
-};
-
-const ROOMS = [
-  {id:"s1", icon:"flame", name:"Сауна №1", desc:"Русская парная на дровах, купель, комната отдыха", price:8000, max:8},
-  {id:"s2", icon:"waves", name:"Сауна №2", desc:"Парная, бассейн, караоке, ТВ", price:10000, max:12}
-];
-/* SVG-иконки (линейный стиль, наследуют цвет текста) */
-const ICONS = {
-  flame:'<path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-5.9-4.2-8.2-.4 2-1.4 3.3-2.6 3.9.3-3.3-1.1-6.4-4-8.9.2 3.6-1.6 5.6-3 7.6C4 11.3 5 13.6 5 15.2 5 19.2 8 22 12 22z"/><path d="M12 22c-1.7 0-3-1.2-3-3 0-1.9 1.6-3 3-5 1.4 2 3 3.1 3 5 0 1.8-1.3 3-3 3z"/>',
-  waves:'<path d="M2 7c2 0 2-1.5 4-1.5S8 7 10 7s2-1.5 4-1.5S16 7 18 7s2-1.5 4-1.5"/><path d="M2 12.5c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/>',
-  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18.5 14.8c1.7.8 2.8 2.6 3 5.2"/>'
-};
-const icon = (name, cls="ic") => `<svg class="${cls}" viewBox="0 0 24 24">${ICONS[name]}</svg>`;
-const EXTRAS = [
-  {id:"broom", name:"Веники", note:"берёзовый / дубовый", price:2000},
-  {id:"karaoke", name:"Караоке", note:"на всё время", price:3000},
-  {id:"kit", name:"Банный набор", note:"простыни, тапочки, полотенца", price:1500}
-];
-const DURATIONS = [2,3,4,5,6];
-
-/* ===== Cookie / storage ===== */
-function setCookie(k,v,days){
-  try{
-    const d=new Date(); d.setTime(d.getTime()+days*864e5);
-    document.cookie = k+"="+encodeURIComponent(v)+";expires="+d.toUTCString()+";path=/;SameSite=Lax";
-  }catch(e){}
-  try{ localStorage.setItem("c_"+k, v); }catch(e){} // запасной вариант (file://, Safari)
-}
-function getCookie(k){
-  try{
-    const m = document.cookie.match(new RegExp("(?:^|; )"+k+"=([^;]*)"));
-    if(m) return decodeURIComponent(m[1]);
-  }catch(e){}
-  try{ return localStorage.getItem("c_"+k); }catch(e){ return null; }
-}
-function delCookie(k){
-  try{ document.cookie = k+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"; }catch(e){}
-  try{ localStorage.removeItem("c_"+k); }catch(e){}
-}
-function loadBookings(){ try{ return JSON.parse(localStorage.getItem("bookings")||"[]"); }catch(e){ return []; } }
-function saveBookings(b){ try{ localStorage.setItem("bookings", JSON.stringify(b)); }catch(e){} }
-
-/* ===== Состояние ===== */
-const st = { room:"s1", date:null, dur:2, start:null, guests:4, extras:new Set() };
-const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString("ru-RU")+" ₸";
-const pad = n => String(n).padStart(2,"0");
-const dkey = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-const WD = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
-const MON = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
-
-/* Демо-занятость: детерминированная по дате и сауне + локальные брони */
-function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h);}
-function busySet(room, date){
-  const s = new Set(), h = hash(room+date);
-  const blocks = [[(h%6)+14, 3],[((h>>3)%5)+19, 2+((h>>5)%2)],[((h>>7)%4)+10, 2]];
-  blocks.forEach(([a,len],i)=>{ if(i<2 || h%3===0) for(let k=0;k<len;k++) if(a+k<24) s.add(a+k); });
-  loadBookings().filter(b=>b.room===room && b.date===date).forEach(b=>{ for(let k=0;k<b.dur;k++) if(b.start+k<24) s.add(b.start+k); });
-  return s;
-}
-function isPast(date, hour){
-  const now = new Date();
-  return date===dkey(now) && hour <= now.getHours();
-}
-
-/* ===== Рендер ===== */
-function renderRooms(){
-  $("rooms").innerHTML = ROOMS.map(r=>`
-    <button type="button" class="room ${st.room===r.id?"sel":""}" data-id="${r.id}">
-      <div class="ph">${icon(r.icon,"ic ic-lg")}</div>
-      <h3>${r.name}</h3><p>${r.desc}</p><p class="cap">${icon("users")}до ${r.max} гостей</p>
-      <div class="price">${fmt(r.price)} / час</div>
-    </button>`).join("");
-  $("rooms").querySelectorAll(".room").forEach(b=>b.onclick=()=>{
-    st.room=b.dataset.id; st.start=null;
-    const max = ROOMS.find(r=>r.id===st.room).max; if(st.guests>max) st.guests=max;
-    renderAll();
-  });
-}
-function renderDates(){
-  const out=[], t=new Date();
-  for(let i=0;i<CONFIG.DAYS_AHEAD;i++){
-    const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i), k=dkey(d);
-    if(!st.date) st.date=k;
-    out.push(`<button type="button" class="chip ${st.date===k?"sel":""}" data-k="${k}">
-      <small>${i===0?"Сегодня":i===1?"Завтра":WD[d.getDay()]}</small><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></button>`);
-  }
-  $("dates").innerHTML=out.join("");
-  $("dates").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{st.date=b.dataset.k; st.start=null; renderAll();});
-}
-function renderDurs(){
-  $("durs").innerHTML = DURATIONS.map(h=>`<button type="button" class="chip ${st.dur===h?"sel":""}" data-h="${h}"><b>${h}</b><small>${h<5?"часа":"часов"}</small></button>`).join("");
-  $("durs").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{st.dur=+b.dataset.h; validateStart(); renderAll();});
-}
-function rangeFree(start){
-  const busy=busySet(st.room, st.date);
-  for(let k=0;k<st.dur;k++){ const h=start+k; if(h>23 || busy.has(h) || isPast(st.date,h)) return false; }
-  return true;
-}
-function validateStart(){
-  if(st.start!==null && !rangeFree(st.start)){
-    st.start=null; $("slotErr").textContent="Выбранное время не вмещает "+st.dur+" ч — выберите другое начало.";
-  }
-}
-function renderSlots(){
-  const busy=busySet(st.room, st.date); let html="";
-  for(let h=0;h<24;h++){
-    const unavailable = busy.has(h) || isPast(st.date,h);
-    const inRange = st.start!==null && h>=st.start && h<st.start+st.dur;
-    const cls = unavailable ? "busy" : (h===st.start ? "sel" : inRange ? "range" : "");
-    html+=`<button type="button" class="slot ${cls}" data-h="${h}" ${unavailable?"disabled":""}>${pad(h)}:00</button>`;
-  }
-  $("slots").innerHTML=html;
-  $("slots").querySelectorAll(".slot:not(.busy)").forEach(b=>b.onclick=()=>{
-    const h=+b.dataset.h;
-    if(rangeFree(h)){ st.start=h; $("slotErr").textContent=""; }
-    else { st.start=null; $("slotErr").textContent=`С ${pad(h)}:00 нет ${st.dur} свободных часов подряд.`; }
-    renderSlots(); renderSum();
-  });
-}
-function renderExtras(){
-  $("extras").innerHTML = EXTRAS.map(e=>`
-    <label class="extra"><span>${e.name} · <b>${fmt(e.price)}</b><small>${e.note}</small></span>
-    <input type="checkbox" data-id="${e.id}" ${st.extras.has(e.id)?"checked":""}></label>`).join("");
-  $("extras").querySelectorAll("input").forEach(i=>i.onchange=()=>{ i.checked?st.extras.add(i.dataset.id):st.extras.delete(i.dataset.id); renderSum(); });
-}
-function total(){
-  const r=ROOMS.find(x=>x.id===st.room);
-  return r.price*st.dur + EXTRAS.filter(e=>st.extras.has(e.id)).reduce((a,e)=>a+e.price,0);
-}
-function renderSum(){
-  $("guests").textContent=st.guests;
-  if(st.start===null){ $("sum").innerHTML="Выберите время<b>—</b>"; $("submit").disabled=true; return; }
-  const end=(st.start+st.dur)%24;
-  $("sum").innerHTML=`${pad(st.start)}:00–${pad(end)}:00 · ${st.dur} ч<b>${fmt(total())}</b>`;
-  $("submit").disabled=false;
-}
-function renderAll(){ renderRooms(); renderDates(); renderDurs(); renderSlots(); renderExtras(); renderSum(); }
-
-/* ===== Контакты из cookie ===== */
-function restoreContacts(){
-  const n=getCookie("pm_name"), p=getCookie("pm_phone");
-  if(n) $("name").value=n;
-  if(p) $("phone").value=p;
-}
-function normPhone(v){
-  let d=v.replace(/\D/g,"");
-  if(d.length===11 && d[0]==="8") d="7"+d.slice(1);
-  if(d.length===10) d="7"+d;
-  return d;
-}
-$("phone").addEventListener("input",e=>{
-  const d=normPhone(e.target.value).slice(0,11);
-  if(d.length<2) return;
-  const p=d.slice(1);
-  e.target.value="+7 "+[p.slice(0,3),p.slice(3,6),p.slice(6,8),p.slice(8,10)].filter(Boolean).join(" ");
-});
-
-/* ===== Отправка заявки ===== */
-let lastMsg="";
-function buildMessage(b){
-  const r=ROOMS.find(x=>x.id===b.room);
-  const ex=EXTRAS.filter(e=>b.extras.includes(e.id)).map(e=>e.name).join(", ")||"—";
-  const [y,m,d]=b.date.split("-");
-  return `*Новая бронь — Пармельница*\n`+
-    `Сауна: ${r.name}\nДата: ${d}.${m}.${y}\nВремя: ${pad(b.start)}:00–${pad((b.start+b.dur)%24)}:00 (${b.dur} ч)\n`+
-    `Гостей: ${b.guests}\nДоп.: ${ex}\nСумма: ${fmt(b.total)}\n\n`+
-    `Имя: ${b.name}\nТелефон: +${b.phone}\n`+(b.comment?`Комментарий: ${b.comment}\n`:"")+`№ ${b.id}`;
-}
-function openWhatsApp(text){
-  window.open(`https://wa.me/${CONFIG.ADMIN_WHATSAPP}?text=${encodeURIComponent(text)}`,"_blank");
-}
-async function notifyBackend(b, text){
-  if(!CONFIG.TELEGRAM_PROXY_URL) return false;
-  try{
-    const r = await fetch(CONFIG.TELEGRAM_PROXY_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...b,text})});
-    return r.ok;
-  }catch(e){ return false; }
-}
-
-$("submit").onclick = async ()=>{
-  const name=$("name").value.trim(), phone=normPhone($("phone").value);
-  $("formErr").textContent="";
-  if(name.length<2){ $("formErr").textContent="Укажите имя."; $("name").focus(); return; }
-  if(phone.length!==11){ $("formErr").textContent="Проверьте номер телефона."; $("phone").focus(); return; }
-  if(st.start===null || !rangeFree(st.start)){ $("slotErr").textContent="Это время уже занято, выберите другое."; renderSlots(); return; }
-
-  if($("remember").checked){ setCookie("pm_name",name,CONFIG.COOKIE_DAYS); setCookie("pm_phone",phone,CONFIG.COOKIE_DAYS); }
-  else { delCookie("pm_name"); delCookie("pm_phone"); }
-
-  const b={ id:Date.now().toString(36).toUpperCase(), room:st.room, date:st.date, start:st.start, dur:st.dur,
-    guests:st.guests, extras:[...st.extras], total:total(), name, phone, comment:$("comment").value.trim(), created:new Date().toISOString() };
-  const bs=loadBookings(); bs.push(b); saveBookings(bs);
-
-  lastMsg = buildMessage(b);
-  const sent = await notifyBackend(b, lastMsg);
-  if(!sent) openWhatsApp(lastMsg);   // без бэкенда заявка уходит админу через WhatsApp
-
-  const r=ROOMS.find(x=>x.id===b.room); const [y,m,d]=b.date.split("-");
-  $("summary").innerHTML=`<dt>Сауна</dt><dd>${r.name}</dd><dt>Дата</dt><dd>${d}.${m}.${y}</dd>
-    <dt>Время</dt><dd>${pad(b.start)}:00–${pad((b.start+b.dur)%24)}:00</dd><dt>Гостей</dt><dd>${b.guests}</dd>
-    <dt>Сумма</dt><dd><b>${fmt(b.total)}</b></dd><dt>Номер</dt><dd>${b.id}</dd>`;
-  $("resend").style.display = sent ? "none" : "";
-  $("modal").classList.add("show");
-  st.start=null; renderSlots(); renderSum();
-};
-$("resend").onclick=()=>openWhatsApp(lastMsg);
-$("close").onclick=()=>$("modal").classList.remove("show");
-$("waHelp").onclick=e=>{e.preventDefault(); openWhatsApp("Здравствуйте! Вопрос по бронированию сауны.");};
-$("gMinus").onclick=()=>{ if(st.guests>1){st.guests--; renderSum();} };
-$("gPlus").onclick=()=>{ const max=ROOMS.find(r=>r.id===st.room).max; if(st.guests<max){st.guests++; renderSum();} };
-
-restoreContacts();
-renderAll();
-</script>
+<script src="js/config.js"></script>
+<script src="js/defaults.js"></script>
+<script src="js/store.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>
