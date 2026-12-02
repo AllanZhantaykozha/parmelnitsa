@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../lib/api";
 import type { Busy, Room, Site } from "../lib/types";
 import {
-  MON, MONF, WD, addDays, busyHours, dayNum, dmy, hoursWord, maskPhone, money,
-  normPhone, nowAbs, pad, parseDate, rangeFree, timeRange, today
+  MON, MONF, WD, addDays, busyHours, dmy, hoursWord, maskPhone, money,
+  normPhone, pad, parseDate, rangeFree, timeRange, today
 } from "../lib/util";
 import { Icon } from "./icons";
 import { Checkbox } from "../ui/Checkbox";
+import TimeStrip from "./TimeStrip";
 
 export type Sel = { room: string; date: string; dur: number; start: number | null; guests: number; extras: string[] };
 type Done = { id: string; total: number; room: string; date: string; start: number; dur: number; guests: number };
@@ -93,7 +94,7 @@ export default function BookingForm({ site, rooms, busy, sel, setSel, notice, se
     } finally { setSending(false); }
   };
 
-  const d = parseDate(sel.date), base = dayNum(sel.date) * 24, now = nowAbs();
+  const d = parseDate(sel.date);
   const exNames = extras.filter(e => sel.extras.includes(e.id)).map(e => e.name).join(", ");
 
   return (
@@ -142,14 +143,7 @@ export default function BookingForm({ site, rooms, busy, sel, setSel, notice, se
 
             <fieldset>
               <legend><span className="n">4</span>Время начала</legend>
-              <div className="slots" id="slotPick">
-                {Array.from({ length: 24 }, (_, h) => h).filter(h => base + h > now).map(h => {
-                  const a = base + h, off = set.has(a);
-                  const cls = h === sel.start ? " sel" : sel.start !== null && h > sel.start && h < sel.start + sel.dur ? " range" : "";
-                  return <button key={h} type="button" className={"slot" + cls} disabled={off} onClick={() => pickStart(h)}>{pad(h)}:00</button>;
-                })}
-              </div>
-              {base + 23 <= now && <p className="muted">На сегодня свободного времени не осталось — выберите другую дату.</p>}
+              <div id="slotPick"><TimeStrip date={sel.date} dur={sel.dur} start={sel.start} busy={set} onPick={pickStart} /></div>
               <p className="err" role="alert">{notice}</p>
             </fieldset>
 
