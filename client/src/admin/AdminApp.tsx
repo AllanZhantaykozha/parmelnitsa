@@ -68,6 +68,26 @@ function Panel({ user, onOut }: { user: string; onOut: () => void }) {
       .catch(e => (e instanceof ApiError && e.status === 401 ? onOut() : setLoadErr(e.message)));
   }, [onOut]);
 
+  // Подтягиваем новые заявки каждые 30 секунд и при возвращении на вкладку
+  const known = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!site) return;
+    const tick = async () => {
+      try {
+        const list = await api.bookings();
+        const fresh = known.current ? list.filter(b => !known.current!.has(b.id) && b.source === "site") : [];
+        known.current = new Set(list.map(b => b.id));
+        setBookings(list);
+        if (fresh.length) toast(fresh.length === 1 ? `Новая заявка: ${fresh[0].name}` : `Новых заявок: ${fresh.length}`);
+      } catch (e) { if (e instanceof ApiError && e.status === 401) onOut(); }
+    };
+    tick();
+    const t = setInterval(tick, 30000);
+    const onFocus = () => { if (document.visibilityState === "visible") tick(); };
+    document.addEventListener("visibilitychange", onFocus);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", onFocus); };
+  }, [site !== null, toast, onOut]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
     window.addEventListener("beforeunload", warn);

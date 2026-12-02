@@ -8,6 +8,8 @@
     "start": "node server/server.js",
     "dev:server": "node --watch server/server.js",
     "dev:client": "npm --prefix client run dev",
-    "typecheck": "npm --prefix client run typecheck"
+    "typecheck": "npm --prefix client run typecheck",
+    "seed:test": "node server/seed-test.js",
+    "seed:clear": "node server/seed-test.js --clear"
   }
 }

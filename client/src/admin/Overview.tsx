@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { absStart, addDays, dmy, money, pad, plural, today } from "../lib/util";
+import { absStart, addDays, dkey, dmy, money, nowAbs, pad, plural, today } from "../lib/util";
 import { useAdmin } from "./context";
 import { PageHead } from "./PageHead";
 import BookingTable from "./BookingTable";
@@ -10,17 +10,26 @@ export default function Overview() {
   const [N, setN] = useState(30);
   const to = today(), from = addDays(to, -(N - 1));
 
-  const inP = bookings.filter(b => b.date >= from && b.date <= to && b.status !== "blocked");
+  // Статистика считается по дню поступления заявки — новая заявка сразу видна в цифрах
+  const createdDay = (iso?: string) => (iso ? dkey(new Date(iso)) : "");
+  const inP = bookings.filter(b => b.status !== "blocked" && createdDay(b.created_at) >= from && createdDay(b.created_at) <= to);
   const live = inP.filter(b => b.status !== "cancelled");
   const paid = inP.filter(b => b.status === "confirmed" || b.status === "done");
   const revenue = paid.reduce((a, b) => a + b.total, 0);
-  const hours = live.reduce((a, b) => a + b.dur, 0);
   const roomsN = site.rooms.filter(r => r.active).length || 1;
   const cancelled = inP.length - live.length;
   const newOnes = bookings.filter(b => b.status === "new" && b.date >= to);
 
+  // Загрузка на ближайшие 7 дней: занятые часы от текущего часа
+  const now = nowAbs(), horizon = now + 7 * 24;
+  const hours = bookings.filter(b => b.status === "new" || b.status === "confirmed" || b.status === "blocked").reduce((a, b) => {
+    const s = Math.max(absStart(b), now), e = Math.min(absStart(b) + b.dur, horizon);
+    return a + Math.max(0, e - s);
+  }, 0);
+  const capacity = roomsN * 7 * 24;
+
   const days = Array.from({ length: N }, (_, i) => {
-    const k = addDays(from, i), l = live.filter(b => b.date === k);
+    const k = addDays(from, i), l = live.filter(b => createdDay(b.created_at) === k);
     return { k, n: l.length, sum: l.reduce((a, b) => a + b.total, 0) };
   });
   const maxD = Math.max(1, ...days.map(d => d.n));
@@ -51,10 +60,10 @@ export default function Overview() {
           </div>
         )}
         <div className="kpis">
-          <div className="kpi"><span>Заявок</span><b>{inP.length}</b><small>за {N} дн.</small></div>
+          <div className="kpi"><span>Заявок</span><b>{inP.length}</b><small>поступило за {N} дн.</small></div>
           <div className="kpi"><span>Выручка</span><b>{money(revenue)}</b><small>подтверждённые и завершённые</small></div>
           <div className="kpi"><span>Средний чек</span><b>{money(paid.length ? revenue / paid.length : 0)}</b><small>{paid.length} оплачиваемых броней</small></div>
-          <div className="kpi"><span>Загрузка саун</span><b>{Math.round(hours / (roomsN * 24 * N) * 100)}%</b><small>{hours} ч из {roomsN * 24 * N}</small></div>
+          <div className="kpi"><span>Загрузка саун</span><b>{Math.round(hours / capacity * 100)}%</b><small>ближайшие 7 дней: {hours} ч из {capacity}</small></div>
           <div className="kpi"><span>Отмены</span><b>{inP.length ? Math.round(cancelled / inP.length * 100) : 0}%</b><small>{cancelled} из {inP.length}</small></div>
         </div>
         {bookings.length === 0 ? (
@@ -62,7 +71,7 @@ export default function Overview() {
         ) : (
           <>
             <div className="panel">
-              <h2>Брони по дням <small>без отменённых</small></h2>
+              <h2>Заявки по дням <small>когда поступили, без отменённых</small></h2>
               <div className="bars">{days.map(d => <div key={d.k} className={"bar" + (d.k === to ? " alt" : "")} style={{ height: `${d.n / maxD * 100}%` }} title={`${dmy(d.k)}: ${d.n} брон., ${money(d.sum)}`} />)}</div>
               <div className="bars-x"><span>{dmy(from)}</span><span>{dmy(to)}</span></div>
             </div>
