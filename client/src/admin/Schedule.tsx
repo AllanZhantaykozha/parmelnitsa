@@ -4,6 +4,7 @@ import { absStart, addDays, dateLong, dayNum, nowAbs, pad, timeRange, today } fr
 import { StatusBadge, useAdmin } from "./context";
 import { PageHead } from "./PageHead";
 import BookingTable from "./BookingTable";
+import { DatePicker } from "../ui/DatePicker";
 
 export default function Schedule() {
   const { site, bookings, openBooking } = useAdmin();
@@ -18,7 +19,7 @@ export default function Schedule() {
       <PageHead title="Расписание">
         <div className="daynav">
           <button className="icon-btn" type="button" aria-label="Предыдущий день" onClick={() => setK(addDays(k, -1))}>‹</button>
-          <input type="date" aria-label="Дата" value={k} onChange={e => e.target.value && setK(e.target.value)} />
+          <DatePicker label="Дата" value={k} onChange={setK} />
           <button className="icon-btn" type="button" aria-label="Следующий день" onClick={() => setK(addDays(k, 1))}>›</button>
           <button className="btn btn-ghost" type="button" onClick={() => setK(today())}>Сегодня</button>
         </div>

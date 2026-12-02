@@ -2,6 +2,10 @@ import { ApiError, api } from "../lib/api";
 import type { Booking, Status } from "../lib/types";
 import { STATUS, dmy, fmtPhone, money, timeRange, waLink } from "../lib/util";
 import { useAdmin } from "./context";
+import { Select } from "../ui/Select";
+
+export const STATUS_COLORS: Record<Status, string> = { new: "#C9862B", confirmed: "#2F7D4F", done: "#7C8A85", cancelled: "#B3261E", blocked: "#3A3F3D" };
+export const statusOptions = (Object.keys(STATUS) as Status[]).map(k => ({ value: k, label: STATUS[k], dot: STATUS_COLORS[k] }));
 
 export default function BookingTable({ list, compact }: { list: Booking[]; compact?: boolean }) {
   const { site, reload, toast, openBooking, roomName } = useAdmin();
@@ -37,9 +41,7 @@ export default function BookingTable({ list, compact }: { list: Booking[]; compa
                 {!compact && <><td>{blocked ? "" : b.guests}</td><td>{ex || <span className="muted">—</span>}</td></>}
                 <td className="num">{blocked ? "" : money(b.total)}</td>
                 <td>
-                  <select className="st-sel" value={b.status} aria-label={`Статус брони ${b.id}`} onChange={e => setStatus(b, e.target.value as Status)}>
-                    {(Object.keys(STATUS) as Status[]).map(k => <option key={k} value={k}>{STATUS[k]}</option>)}
-                  </select>
+                  <Select size="sm" value={b.status} label={`Статус брони ${b.id}`} options={statusOptions} onChange={v => setStatus(b, v)} />
                 </td>
                 <td>
                   <div className="acts">

@@ -1,6 +1,9 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import type { Booking, Site, Status } from "../lib/types";
 import { STATUS } from "../lib/util";
+import { Checkbox } from "../ui/Checkbox";
+import { NumberInput } from "../ui/NumberInput";
+import { Select } from "../ui/Select";
 
 export type Preset = Partial<Pick<Booking, "room" | "date" | "start" | "status">>;
 export type AdminCtx = {
@@ -36,25 +39,26 @@ function parse(t: string, kind: Kind) {
   return t;
 }
 
-export function Field({ label, path, kind = "text", type, rows, hint, placeholder, options }: {
+export function Field({ label, path, kind = "text", type, rows, hint, placeholder, options, decimal, max }: {
   label: string; path: string; kind?: Kind; type?: string; rows?: number; hint?: string; placeholder?: string;
-  options?: [string | number, string][];
+  options?: [string | number, string][]; decimal?: boolean; max?: number;
 }) {
   const { draft, update } = useAdmin();
   const [text, setText] = useState(() => String(toText(getPath(draft, path), kind)));
   const change = (t: string) => { setText(t); update(d => setPath(d, path, parse(t, kind))); };
   let input: ReactNode;
   if (rows) input = <textarea rows={rows} value={text} placeholder={placeholder} onChange={e => change(e.target.value)} />;
-  else if (options) input = <select value={text} onChange={e => change(e.target.value)}>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>;
-  else input = <input type={type || (kind === "num" ? "number" : "text")} min={kind === "num" ? 0 : undefined} value={text} placeholder={placeholder} onChange={e => change(e.target.value)} />;
+  else if (options) input = <Select value={text} options={options.map(([v, t]) => ({ value: String(v), label: t }))} onChange={change} />;
+  else if (kind === "num") input = <NumberInput value={text} onChange={change} decimal={decimal} step={decimal ? 0.1 : 1} max={max} label={label} />;
+  else input = <input type={type || "text"} value={text} placeholder={placeholder} onChange={e => change(e.target.value)} />;
+  // Числовое поле не оборачиваем в <label>: клик по подписи нажимал бы кнопку «−»
+  if (kind === "num" && !options) return <div className="f"><span>{label}</span>{input}{hint && <small>{hint}</small>}</div>;
   return <label className="f"><span>{label}</span>{input}{hint && <small>{hint}</small>}</label>;
 }
 
 export function Check({ label, path }: { label: string; path: string }) {
   const { draft, update } = useAdmin();
   return (
-    <label className="chk">
-      <input type="checkbox" checked={!!getPath(draft, path)} onChange={e => update(d => setPath(d, path, e.target.checked))} /> {label}
-    </label>
+    <Checkbox className="chk" checked={!!getPath(draft, path)} onChange={v => update(d => setPath(d, path, v))}>{label}</Checkbox>
   );
 }

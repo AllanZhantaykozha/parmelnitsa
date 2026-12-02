@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, api } from "../lib/api";
 import type { Booking, Status } from "../lib/types";
-import { STATUS, fmtPhone, maskPhone, money, normPhone, pad, today } from "../lib/util";
+import { fmtPhone, maskPhone, money, normPhone, pad, today } from "../lib/util";
 import { useAdmin, type Preset } from "./context";
+import { Checkbox } from "../ui/Checkbox";
+import { DatePicker } from "../ui/DatePicker";
+import { NumberInput } from "../ui/NumberInput";
+import { Select } from "../ui/Select";
+import { statusOptions } from "./BookingTable";
 
 export default function BookingDialog({ booking, preset, onClose, onError }: {
   booking: Booking | null; preset?: Preset; onClose: () => void; onError: (e: unknown) => void;
@@ -71,20 +76,18 @@ export default function BookingDialog({ booking, preset, onClose, onError }: {
         <h3>{isNew ? "Новая бронь" : "Бронь № " + booking!.id}</h3>
         <div className="grid2">
           <label className="f"><span>Сауна</span>
-            <select value={f.room} onChange={e => set({ room: e.target.value })}>{site.rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
+            <Select value={f.room} onChange={v => set({ room: v })} options={site.rooms.map(r => ({ value: r.id, label: r.name, hint: `${money(r.price)}/час` }))} />
           </label>
           <label className="f"><span>Статус</span>
-            <select value={f.status} onChange={e => set({ status: e.target.value as Status })}>
-              {(Object.keys(STATUS) as Status[]).map(k => <option key={k} value={k}>{STATUS[k]}</option>)}
-            </select>
+            <Select value={f.status} onChange={v => set({ status: v })} options={statusOptions} />
           </label>
         </div>
         <div className="grid3">
-          <label className="f"><span>Дата</span><input type="date" required value={f.date} onChange={e => set({ date: e.target.value })} /></label>
+          <label className="f"><span>Дата</span><DatePicker value={f.date} onChange={v => set({ date: v })} label="Дата" /></label>
           <label className="f"><span>Начало</span>
-            <select value={f.start} onChange={e => set({ start: Number(e.target.value) })}>{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{pad(h)}:00</option>)}</select>
+            <Select value={f.start} onChange={v => set({ start: v })} options={Array.from({ length: 24 }, (_, h) => ({ value: h, label: `${pad(h)}:00` }))} />
           </label>
-          <label className="f"><span>Часов</span><input type="number" min={1} max={24} required value={f.dur} onChange={e => set({ dur: Number(e.target.value) })} /></label>
+          <div className="f"><span>Часов</span><NumberInput label="Часов" min={1} max={24} value={f.dur} onChange={v => set({ dur: Number(v) || 1 })} /></div>
         </div>
         {!blocked && (
           <>
@@ -93,18 +96,18 @@ export default function BookingDialog({ booking, preset, onClose, onError }: {
               <label className="f"><span>Телефон</span><input type="tel" placeholder="+7 7__ ___ __ __" value={f.phone} onChange={e => set({ phone: maskPhone(e.target.value) })} /></label>
             </div>
             <div className="grid2">
-              <label className="f"><span>Гостей</span><input type="number" min={1} max={50} value={f.guests} onChange={e => set({ guests: Number(e.target.value) })} /></label>
-              <label className="f"><span>Сумма, ₸</span>
-                <input type="number" min={0} value={f.total} onChange={e => { setManualTotal(true); set({ total: Number(e.target.value) }); }} />
+              <div className="f"><span>Гостей</span><NumberInput label="Гостей" min={1} max={50} value={f.guests} onChange={v => set({ guests: Number(v) || 1 })} /></div>
+              <div className="f"><span>Сумма, ₸</span>
+                <NumberInput label="Сумма" min={0} step={500} value={f.total} onChange={v => { setManualTotal(true); set({ total: Number(v) || 0 }); }} />
                 <small>Считается автоматически, можно изменить</small>
-              </label>
+              </div>
             </div>
             <div className="ex-list">
               {site.extras.map(e => (
-                <label className="chk" key={e.id}>
-                  <input type="checkbox" checked={f.extras.includes(e.id)}
-                    onChange={() => set({ extras: f.extras.includes(e.id) ? f.extras.filter(x => x !== e.id) : [...f.extras, e.id] })} /> {e.name} ({money(e.price)})
-                </label>
+                <Checkbox key={e.id} className="chk" checked={f.extras.includes(e.id)}
+                  onChange={() => set({ extras: f.extras.includes(e.id) ? f.extras.filter(x => x !== e.id) : [...f.extras, e.id] })}>
+                  {e.name} ({money(e.price)})
+                </Checkbox>
               ))}
             </div>
           </>

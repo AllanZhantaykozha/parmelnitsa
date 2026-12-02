@@ -125,7 +125,7 @@ export function Reviews() {
         <div className="panel">
           <h2>Рейтинг <small>оставьте 0, чтобы не показывать</small></h2>
           <div className="grid3">
-            <Field label="Средняя оценка" path="brand.rating" kind="num" type="number" hint="Например, 4.8 — как в 2ГИС" />
+            <Field label="Средняя оценка" path="brand.rating" kind="num" decimal max={5} hint="Например, 4.8 — как в 2ГИС" />
             <Field label="Количество оценок" path="brand.ratingCount" kind="num" />
           </div>
         </div>
@@ -215,7 +215,7 @@ export function Settings() {
         <div className="panel">
           <h2>Бронирование</h2>
           <div className="grid2">
-            <Field label="На сколько дней вперёд можно бронировать" path="booking.daysAhead" kind="num" />
+            <Field label="На сколько дней вперёд можно бронировать" path="booking.daysAhead" kind="num" max={90} />
             <Field label="Варианты длительности, часов" path="booking.durations" kind="numlist" hint="Через запятую: 2, 3, 4, 5, 6" />
           </div>
           <Check label="После заявки открывать у гостя WhatsApp с готовым сообщением администратору" path="booking.whatsappOnSubmit" />

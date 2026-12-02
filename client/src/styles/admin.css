@@ -5,6 +5,9 @@
   --s-new:#C9862B; --s-confirmed:#2F7D4F; --s-done:#7C8A85; --s-cancelled:#B3261E; --s-blocked:#3A3F3D;
   --display:"Unbounded","Golos Text",system-ui,sans-serif;
   --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ui-bg:#fff; --ui-pop:#fff; --ui-text:var(--ink); --ui-muted:var(--muted); --ui-line:var(--line);
+  --ui-line-hover:#b9c6c0; --ui-line-strong:#aebbb5; --ui-accent:var(--pine); --ui-on-accent:#fff;
+  --ui-ring:rgba(31,59,51,.15); --ui-hover:var(--steam); --ui-shadow:0 12px 32px rgba(22,33,29,.16); --ui-radius:8px; --ui-h:40px; --ui-font:14px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--body);font-size:15px;line-height:1.5;color:var(--ink);background:var(--steam);-webkit-font-smoothing:antialiased}
@@ -128,8 +131,11 @@ select.st-sel{border:1px solid var(--line);border-radius:6px;padding:4px 6px;fon
 .f input,.f textarea,.f select{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--paper)}
 .f input:focus,.f textarea:focus,.f select:focus{outline:none;border-color:var(--pine)}
 .f small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
-.chk{display:flex;gap:8px;align-items:center;margin-bottom:12px;cursor:pointer}
-.chk input{accent-color:var(--pine);width:16px;height:16px}
+.chk{display:flex;margin-bottom:12px}
+.chk .ui-box{width:20px;height:20px}
+.filters .ui-select{width:190px}
+.daynav .ui-date{width:210px}
+.tbl-wrap .ui-select{width:160px}
 .err{color:var(--danger);font-size:13px;min-height:18px;margin-bottom:6px}
 .item{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
 .item-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -143,7 +149,7 @@ select.st-sel{border:1px solid var(--line);border-radius:6px;padding:4px 6px;fon
 .upload input[type=url]{border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:260px}
 
 /* Диалог */
-.dlg{border:0;border-radius:14px;padding:0;width:min(640px,94vw);margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dlg{overflow:visible;border:0;border-radius:14px;padding:0;width:min(640px,94vw);margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .dlg::backdrop{background:rgba(10,20,16,.5)}
 .dlg form{padding:22px 24px}
 .dlg h3{font-family:var(--display);font-weight:500;font-size:19px;margin-bottom:16px}

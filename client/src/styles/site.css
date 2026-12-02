@@ -3,6 +3,9 @@
   --bg:#14100d; --card:#1f1914; --card2:#2a221b; --line:#3a2f25;
   --text:#f3ebe2; --muted:#a8998a; --accent:#e0893a; --accent2:#f2b56b;
   --busy:#3a302a; --ok:#5cb87a; --danger:#ff8a7a; --r:14px;
+  --ui-bg:var(--card); --ui-pop:#211a14; --ui-text:var(--text); --ui-muted:var(--muted); --ui-line:var(--line);
+  --ui-line-hover:#5a4836; --ui-line-strong:#5a4836; --ui-accent:var(--accent); --ui-on-accent:#1a0f05;
+  --ui-ring:rgba(224,137,58,.25); --ui-hover:#33291f; --ui-shadow:0 16px 40px rgba(0,0,0,.5); --ui-radius:12px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
@@ -129,18 +132,18 @@ button,input,textarea,select{font:inherit;color:inherit}
 .counter output{font-weight:700;font-size:18px;min-width:24px;text-align:center}
 .counter small{color:var(--muted);font-size:12px}
 .extras{display:grid;gap:8px}
-.extra{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
-.extra:has(input:checked){border-color:var(--accent)}
-.extra input{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0}
-.extra span{flex:1}
+.extra{display:flex;width:100%;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:border-color .15s,background .15s}
+.extra.is-on{border-color:var(--accent);background:#261e17}
+.extra .ui-box{order:2}
+.extra .ui-check-label{flex:1}
 .extra small{display:block;color:var(--muted);font-size:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .f{display:block;margin-bottom:10px}
 .f span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
 .f input,.f textarea{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px}
 .f input:focus,.f textarea:focus{outline:none;border-color:var(--accent)}
-.check{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
-.check input{accent-color:var(--accent)}
+.check{font-size:13px;color:var(--muted)}
+.check .ui-box{width:20px;height:20px}
 
 .summary{position:sticky;top:88px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
 .summary h3{font-size:18px;margin-bottom:14px}

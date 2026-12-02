@@ -6,6 +6,7 @@ import {
   normPhone, nowAbs, pad, parseDate, rangeFree, timeRange, today, waLink
 } from "../lib/util";
 import { Icon } from "./icons";
+import { Checkbox } from "../ui/Checkbox";
 
 export type Sel = { room: string; date: string; dur: number; start: number | null; guests: number; extras: string[] };
 type Done = { id: string; total: number; wa: string; room: string; date: string; start: number; dur: number; guests: number };
@@ -151,10 +152,9 @@ export default function BookingForm({ site, rooms, busy, sel, setSel, notice, se
               </div>
               <div className="extras">
                 {extras.map(e => (
-                  <label className="extra" key={e.id}>
-                    <input type="checkbox" checked={sel.extras.includes(e.id)} onChange={() => toggleExtra(e.id)} />
-                    <span>{e.name} · <b>{money(e.price)}</b><small>{e.note}</small></span>
-                  </label>
+                  <Checkbox key={e.id} className="extra" checked={sel.extras.includes(e.id)} onChange={() => toggleExtra(e.id)}>
+                    {e.name} · <b>{money(e.price)}</b><small>{e.note}</small>
+                  </Checkbox>
                 ))}
               </div>
             </fieldset>
@@ -166,7 +166,7 @@ export default function BookingForm({ site, rooms, busy, sel, setSel, notice, se
                 <label className="f"><span>Телефон</span><input ref={phoneRef} value={phone} onChange={e => setPhone(maskPhone(e.target.value))} type="tel" autoComplete="tel" placeholder="+7 7__ ___ __ __" /></label>
               </div>
               <label className="f"><span>Комментарий</span><textarea rows={2} value={comment} onChange={e => setComment(e.target.value)} placeholder="Необязательно" /></label>
-              <label className="check"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} /> Запомнить имя и телефон на этом устройстве</label>
+              <Checkbox className="check" checked={remember} onChange={setRemember}>Запомнить имя и телефон на этом устройстве</Checkbox>
               <p className="err" role="alert">{formErr}</p>
             </fieldset>
           </form>

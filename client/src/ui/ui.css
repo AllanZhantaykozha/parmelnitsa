@@ -1,0 +1,77 @@
+/* Собственные элементы форм. Цвета задаются переменными --ui-* в теме сайта и админки. */
+.ui-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ===== Общая «коробка» поля ===== */
+.ui-control{display:flex;align-items:center;gap:8px;width:100%;min-height:var(--ui-h,44px);padding:0 12px;
+  background:var(--ui-bg);color:var(--ui-text);border:1.5px solid var(--ui-line);border-radius:var(--ui-radius,10px);
+  font:inherit;font-size:var(--ui-font,15px);text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.ui-control:hover{border-color:var(--ui-line-hover)}
+.ui-control:focus-visible,.ui-control:focus-within,.is-open>.ui-control{outline:none;border-color:var(--ui-accent);box-shadow:0 0 0 3px var(--ui-ring)}
+.ui-sm{--ui-h:34px;--ui-font:13px}
+.ui-sm .ui-control{padding:0 9px;border-width:1px}
+.ui-control .ui-value{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px;color:inherit;font-size:inherit;margin:0}
+.ui-control .ui-ph{display:inline;margin:0;font-size:inherit}
+.ui-check .ui-check-label,.ui-check .ui-box{margin:0;font-size:inherit;color:inherit}
+.ui-check .ui-box{display:grid}
+.ui-ph{color:var(--ui-muted)}
+.ui-chev,.ui-cal-ic{width:18px;height:18px;flex-shrink:0;fill:none;stroke:var(--ui-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.ui-cal-ic{stroke-width:1.7}
+.is-open .ui-chev{transform:rotate(180deg)}
+.ui-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block}
+
+/* ===== Всплывающее окно ===== */
+.ui-pop{z-index:1000;background:var(--ui-pop);color:var(--ui-text);border:1px solid var(--ui-line);border-radius:var(--ui-radius-pop,12px);
+  box-shadow:var(--ui-shadow);overflow:auto;animation:ui-in .14s ease-out;outline:none}
+@keyframes ui-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+.ui-list{list-style:none;padding:5px;margin:0}
+.ui-list li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:calc(var(--ui-radius,10px) - 3px);cursor:pointer;font-size:var(--ui-font,15px)}
+.ui-list li.is-active{background:var(--ui-hover)}
+.ui-list li.is-selected{font-weight:600}
+.ui-opt-text{flex:1;min-width:0}
+.ui-opt-text small{display:block;font-weight:400;font-size:12px;color:var(--ui-muted)}
+.ui-tick{width:16px;height:16px;fill:none;stroke:var(--ui-accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* ===== Чекбокс ===== */
+.ui-check{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.ui-check.is-disabled{opacity:.5;cursor:not-allowed}
+.ui-box{width:22px;height:22px;flex-shrink:0;border-radius:var(--ui-box-radius,6px);border:1.5px solid var(--ui-line-strong);background:var(--ui-bg);
+  display:grid;place-items:center;transition:background .15s,border-color .15s,transform .1s}
+.ui-box svg{width:15px;height:15px;fill:none;stroke:var(--ui-on-accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .2s ease-out}
+.ui-check:hover .ui-box{border-color:var(--ui-accent)}
+.ui-check:active .ui-box{transform:scale(.92)}
+.ui-check.is-on .ui-box{background:var(--ui-accent);border-color:var(--ui-accent)}
+.ui-check.is-on .ui-box svg{stroke-dashoffset:0}
+.ui-sr:focus-visible + .ui-box{box-shadow:0 0 0 3px var(--ui-ring);border-color:var(--ui-accent)}
+
+/* ===== Число ===== */
+.ui-number{padding:0;cursor:default;gap:0}
+.ui-number input,.ui-number input:focus{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important}
+.ui-number input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:center;padding:0 4px;height:calc(var(--ui-h,44px) - 3px);outline:none;font-variant-numeric:tabular-nums}
+.ui-number button{width:36px;align-self:stretch;border:0;background:transparent;color:var(--ui-muted);font-size:18px;cursor:pointer;flex-shrink:0;border-radius:0}
+.ui-number button:first-child{border-right:1px solid var(--ui-line)}
+.ui-number button:last-child{border-left:1px solid var(--ui-line)}
+.ui-number button:hover:not(:disabled){color:var(--ui-text);background:var(--ui-hover)}
+.ui-number button:disabled{opacity:.35;cursor:not-allowed}
+.ui-suffix{color:var(--ui-muted);padding-right:8px;font-size:13px}
+
+/* ===== Календарь ===== */
+.ui-cal{padding:12px;overflow:visible}
+.ui-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ui-cal-head b{font-weight:600;font-size:15px}
+.ui-cal-nav{width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:var(--ui-text);font-size:20px;cursor:pointer}
+.ui-cal-nav:hover{background:var(--ui-hover)}
+.ui-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.ui-cal-wd{font-size:11px;color:var(--ui-muted);text-align:center;padding:4px 0}
+.ui-cal-day{height:36px;border:0;border-radius:8px;background:transparent;color:var(--ui-text);font:inherit;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums}
+.ui-cal-day:hover{background:var(--ui-hover)}
+.ui-cal-day:focus-visible{outline:2px solid var(--ui-accent);outline-offset:-2px}
+.ui-cal-day.is-other{color:var(--ui-muted);opacity:.55}
+.ui-cal-day.is-today{box-shadow:inset 0 0 0 1.5px var(--ui-accent)}
+.ui-cal-day.is-selected{background:var(--ui-accent);color:var(--ui-on-accent);font-weight:600}
+.ui-cal-foot{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--ui-line)}
+.ui-cal-link{border:0;background:var(--ui-hover);color:var(--ui-text);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.ui-cal-link:hover{background:var(--ui-line)}
+
+@media (prefers-reduced-motion:reduce){.ui-pop{animation:none}.ui-box,.ui-box svg,.ui-chev{transition:none}}

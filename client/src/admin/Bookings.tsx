@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { Status } from "../lib/types";
 import { STATUS, absStart, dmy, pad, today } from "../lib/util";
 import { useAdmin } from "./context";
 import { PageHead } from "./PageHead";
-import BookingTable from "./BookingTable";
+import BookingTable, { statusOptions } from "./BookingTable";
+import { Select } from "../ui/Select";
 
 type When = "upcoming" | "today" | "past" | "all";
 
@@ -45,18 +45,11 @@ export default function Bookings() {
       <div className="view">
         <div className="filters">
           <input type="search" placeholder="Имя, телефон или номер брони" aria-label="Поиск" value={q} onChange={e => setQ(e.target.value)} />
-          <select aria-label="Период" value={when} onChange={e => setWhen(e.target.value as When)}>
-            <option value="upcoming">Предстоящие</option><option value="today">Сегодня</option>
-            <option value="past">Прошедшие</option><option value="all">Все даты</option>
-          </select>
-          <select aria-label="Статус" value={status} onChange={e => setStatus(e.target.value)}>
-            <option value="">Все статусы</option>
-            {(Object.keys(STATUS) as Status[]).map(k => <option key={k} value={k}>{STATUS[k]}</option>)}
-          </select>
-          <select aria-label="Сауна" value={room} onChange={e => setRoom(e.target.value)}>
-            <option value="">Все сауны</option>
-            {site.rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-          </select>
+          <Select<When> label="Период" value={when} onChange={setWhen} options={[
+            { value: "upcoming", label: "Предстоящие" }, { value: "today", label: "Сегодня" },
+            { value: "past", label: "Прошедшие" }, { value: "all", label: "Все даты" }]} />
+          <Select<string> label="Статус" value={status} onChange={setStatus} options={[{ value: "", label: "Все статусы" }, ...statusOptions]} />
+          <Select<string> label="Сауна" value={room} onChange={setRoom} options={[{ value: "", label: "Все сауны" }, ...site.rooms.map(r => ({ value: r.id, label: r.name }))]} />
           <span className="muted">Найдено: {list.length}</span>
         </div>
         {list.length
