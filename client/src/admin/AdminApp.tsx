@@ -9,6 +9,7 @@ import Bookings from "./Bookings";
 import Schedule from "./Schedule";
 import BookingDialog from "./BookingDialog";
 import { Extras, Reviews, Rooms, Settings } from "./Content";
+import MobileNav from "./MobileNav";
 
 export default function AdminApp() {
   const [user, setUser] = useState<string | null | undefined>(undefined);
@@ -156,6 +157,7 @@ function Panel({ user, onOut }: { user: string; onOut: () => void }) {
           </Routes>
         </main>
       </div>
+      <MobileNav newCount={newCount} user={user} onLogout={logout} />
       {dialog && <BookingDialog key={dialog.key} booking={dialog.b} preset={dialog.preset} onClose={() => setDialog(null)} onError={handle} />}
       <div className={"toast" + (toastMsg ? " show" : "") + (toastMsg?.bad ? " bad" : "")} role="status" aria-live="polite">{toastMsg?.text}</div>
     </Ctx.Provider>

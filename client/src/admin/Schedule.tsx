@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Status } from "../lib/types";
 import { absStart, addDays, dateLong, dayNum, nowAbs, pad, timeRange, today } from "../lib/util";
 import { StatusBadge, useAdmin } from "./context";
@@ -9,6 +9,15 @@ import { DatePicker } from "../ui/DatePicker";
 export default function Schedule() {
   const { site, bookings, openBooking } = useAdmin();
   const [k, setK] = useState(today());
+  const schedRef = useRef<HTMLDivElement>(null);
+
+  // На узком экране сетка прокручивается — сразу показываем текущий час (для сегодняшнего дня)
+  useEffect(() => {
+    const el = schedRef.current;
+    if (!el || el.scrollWidth <= el.clientWidth) return;
+    const hour = k === today() ? new Date().getHours() : 10;
+    el.scrollLeft = Math.max(0, (el.scrollWidth - 92) * hour / 24 - 40);
+  }, [k]);
   const base = dayNum(k) * 24, now = nowAbs();
   const dayList = bookings
     .filter(b => b.status !== "cancelled" && absStart(b) < base + 24 && absStart(b) + b.dur > base)
@@ -27,6 +36,7 @@ export default function Schedule() {
       <div className="view">
         <div className="sched">
           <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 14 }}>{dateLong(k)}</h2>
+          <div className="sched-scroll" ref={schedRef}>
           {site.rooms.map(r => (
             <div className="srow" key={r.id}>
               <b>{r.name}</b>
@@ -49,6 +59,7 @@ export default function Schedule() {
             </div>
           ))}
           <div className="saxis"><span /><div>{Array.from({ length: 24 }, (_, h) => <span key={h}>{h % 3 === 0 ? pad(h) : ""}</span>)}</div></div>
+          </div>
           <div className="legend">
             {(["new", "confirmed", "done", "blocked"] as Status[]).map(s => <StatusBadge key={s} s={s} />)}
             <span className="muted">Нажмите на пустой час, чтобы добавить бронь или закрыть время</span>

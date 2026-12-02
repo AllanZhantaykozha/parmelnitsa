@@ -11,7 +11,7 @@ export function PageHead({ title, content, children }: { title: string; content?
       <h1>{title}</h1>
       <div className="top-act">{children}</div>
       {(content || dirty) && (
-        <div className="save-zone">
+        <div className={"save-zone" + (dirty ? " is-dirty" : "")}>
           {dirty && <span className="dirty">Есть несохранённые изменения</span>}
           {dirty && <button className="btn btn-ghost" type="button" onClick={discard}>Отменить</button>}
           <button className="btn btn-main" type="button" disabled={!dirty || saving}
