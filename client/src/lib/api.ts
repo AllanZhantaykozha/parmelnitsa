@@ -34,7 +34,7 @@ export const api = {
   updateBooking: (id: string, patch: Partial<BookingInput>) => request<void>("PATCH", "/bookings/" + encodeURIComponent(id), patch),
   deleteBooking: (id: string) => request<void>("DELETE", "/bookings/" + encodeURIComponent(id)),
   upload: (blob: Blob) => request<{ url: string }>("POST", "/upload", undefined, blob),
-  me: () => request<{ email: string }>("GET", "/me"),
-  login: (email: string, password: string) => request<{ email: string }>("POST", "/login", { email, password }),
+  me: () => request<{ ok: true }>("GET", "/me"),
+  login: (password: string) => request<{ ok: true }>("POST", "/login", { password }),
   logout: () => request<void>("POST", "/logout")
 };

@@ -12,27 +12,27 @@ import { Extras, Reviews, Rooms, Settings } from "./Content";
 import MobileNav from "./MobileNav";
 
 export default function AdminApp() {
-  const [user, setUser] = useState<string | null | undefined>(undefined);
-  useEffect(() => { api.me().then(r => setUser(r.email)).catch(() => setUser(null)); }, []);
-  if (user === undefined) return <div className="login"><p style={{ color: "#fff" }}>Загрузка…</p></div>;
-  if (!user) return <Login onIn={setUser} />;
-  return <Panel user={user} onOut={() => setUser(null)} />;
+  const [authed, setAuthed] = useState<boolean | undefined>(undefined);
+  useEffect(() => { api.me().then(() => setAuthed(true)).catch(() => setAuthed(false)); }, []);
+  if (authed === undefined) return <div className="login"><p style={{ color: "#fff" }}>Загрузка…</p></div>;
+  if (!authed) return <Login onIn={() => setAuthed(true)} />;
+  return <Panel onOut={() => setAuthed(false)} />;
 }
 
-function Login({ onIn }: { onIn: (email: string) => void }) {
-  const [email, setEmail] = useState(""), [pass, setPass] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
+function Login({ onIn }: { onIn: () => void }) {
+  const [pass, setPass] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setErr(""); setBusy(true);
-    try { onIn((await api.login(email.trim(), pass)).email); }
-    catch (x) { setErr((x as Error).message); setBusy(false); }
+    try { await api.login(pass); onIn(); }
+    catch (x) { setErr((x as Error).message); setPass(""); setBusy(false); }
   };
   return (
     <div className="login">
       <form className="login-box" onSubmit={submit}>
         <h1>Пармельница</h1>
         <p className="muted">Вход в панель управления</p>
-        <label className="f"><span>Почта</span><input type="email" autoComplete="username" required autoFocus value={email} onChange={e => setEmail(e.target.value)} /></label>
-        <label className="f"><span>Пароль</span><input type="password" autoComplete="current-password" required value={pass} onChange={e => setPass(e.target.value)} /></label>
+        <input type="text" name="username" value="admin" autoComplete="username" readOnly hidden />
+        <label className="f"><span>Пароль</span><input type="password" autoComplete="current-password" required autoFocus value={pass} onChange={e => setPass(e.target.value)} /></label>
         <p className="err" role="alert">{err}</p>
         <button className="btn btn-main" type="submit" disabled={busy}>{busy ? "Входим…" : "Войти"}</button>
         <a href="/" className="back">Вернуться на сайт</a>
@@ -41,7 +41,7 @@ function Login({ onIn }: { onIn: (email: string) => void }) {
   );
 }
 
-function Panel({ user, onOut }: { user: string; onOut: () => void }) {
+function Panel({ onOut }: { onOut: () => void }) {
   const [site, setSite] = useState<Site | null>(null);
   const [draft, setDraft] = useState<Site | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -139,7 +139,7 @@ function Panel({ user, onOut }: { user: string; onOut: () => void }) {
             <NavLink to="/settings">Тексты и контакты</NavLink>
           </nav>
           <div className="side-foot">
-            <span className="mode">{user}</span>
+            <span className="mode">Администратор</span>
             <a href="/" target="_blank" rel="noopener">Открыть сайт</a>
             <button type="button" onClick={logout}>Выйти</button>
           </div>
@@ -157,7 +157,7 @@ function Panel({ user, onOut }: { user: string; onOut: () => void }) {
           </Routes>
         </main>
       </div>
-      <MobileNav newCount={newCount} user={user} onLogout={logout} />
+      <MobileNav newCount={newCount} onLogout={logout} />
       {dialog && <BookingDialog key={dialog.key} booking={dialog.b} preset={dialog.preset} onClose={() => setDialog(null)} onError={handle} />}
       <div className={"toast" + (toastMsg ? " show" : "") + (toastMsg?.bad ? " bad" : "")} role="status" aria-live="polite">{toastMsg?.text}</div>
     </Ctx.Provider>

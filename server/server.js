@@ -4,21 +4,60 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { pool, checkPassword, migrate } = require("./db");
+const { pool, checkPassword, migrate, getPasswordHash } = require("./db");
 const DEFAULTS = require("./defaults");
 
 const PORT = Number(process.env.PORT) || 3000;
 const DIST = path.resolve(__dirname, "..", "client", "dist");
 const UPLOADS = path.join(__dirname, "uploads");
+const PROD = process.env.NODE_ENV === "production";
 const COOKIE_SECURE = process.env.COOKIE_SECURE === "1"; // включить за HTTPS
+const TRUST_PROXY = process.env.TRUST_PROXY === "1";     // включить за nginx: брать IP клиента из X-Forwarded-For
 const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN, TG_CHAT = process.env.TELEGRAM_CHAT_ID;
 fs.mkdirSync(UPLOADS, { recursive: true });
 
-// Секрет для подписи сессий хранится в файле, чтобы вход не сбрасывался при перезапуске
+// Секрет для подписи сессий. В продакшене обязателен через SESSION_SECRET,
+// локально хранится в файле, чтобы вход не сбрасывался при перезапуске.
+if (PROD && (process.env.SESSION_SECRET || "").length < 32) {
+  console.error("Задайте SESSION_SECRET (не короче 32 символов), например: openssl rand -hex 32");
+  process.exit(1);
+}
 const SECRET_FILE = path.join(__dirname, ".secret");
 const SECRET = process.env.SESSION_SECRET || (fs.existsSync(SECRET_FILE)
   ? fs.readFileSync(SECRET_FILE, "utf8").trim()
   : (() => { const s = crypto.randomBytes(32).toString("hex"); fs.writeFileSync(SECRET_FILE, s); return s; })());
+
+const clientIp = req => {
+  if (TRUST_PROXY) {
+    const xf = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+    if (xf) return xf;
+  }
+  return req.socket.remoteAddress || "unknown";
+};
+
+/* ===== Ограничение частоты (в памяти процесса) ===== */
+function limiter({ max, windowMs, blockMs = windowMs }) {
+  const hits = new Map();
+  setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (v.until < now && now - v.start > windowMs) hits.delete(k); }, 60e3).unref();
+  return {
+    // Сколько секунд осталось до разблокировки (0 — можно)
+    blocked(key) { const v = hits.get(key); return v && v.until > Date.now() ? Math.ceil((v.until - Date.now()) / 1000) : 0; },
+    hit(key) {
+      const now = Date.now();
+      let v = hits.get(key);
+      if (!v || now - v.start > windowMs) v = { start: now, n: 0, until: 0 };
+      v.n++;
+      if (v.n >= max) v.until = now + blockMs;
+      hits.set(key, v);
+      return v.n;
+    },
+    reset(key) { hits.delete(key); }
+  };
+}
+const loginLimit = limiter({ max: 5, windowMs: 15 * 60e3 });          // 5 ошибок за 15 минут → блок на 15 минут
+const loginGlobal = limiter({ max: 50, windowMs: 15 * 60e3, blockMs: 0 }); // счётчик ошибок со всех IP
+const bookingLimit = limiter({ max: 10, windowMs: 60 * 60e3 });       // не больше 10 заявок в час с одного IP
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const ACTIVE = ["new", "confirmed", "blocked"];
 const STATUSES = ["new", "confirmed", "done", "cancelled", "blocked"];
@@ -29,8 +68,10 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=
 /* ===== Сессии в httpOnly-cookie ===== */
 const SESSION_DAYS = 30;
 const sign = s => crypto.createHmac("sha256", SECRET).update(s).digest("base64url");
-function makeToken(email) {
-  const body = Buffer.from(JSON.stringify({ email, exp: Date.now() + SESSION_DAYS * 864e5 })).toString("base64url");
+// В сессии хранится отпечаток текущего пароля: после смены пароля старые входы перестают действовать
+const passwordStamp = hash => crypto.createHash("sha256").update(String(hash)).digest("base64url").slice(0, 16);
+function makeToken(stamp) {
+  const body = Buffer.from(JSON.stringify({ pv: stamp, exp: Date.now() + SESSION_DAYS * 864e5 })).toString("base64url");
   return body + "." + sign(body);
 }
 function readCookie(req, name) {
@@ -50,13 +91,13 @@ const sessionCookie = (value, maxAge) =>
   `pm_session=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${COOKIE_SECURE ? "; Secure" : ""}`;
 async function currentAdmin(req) {
   const s = readSession(req);
-  if (!s) return null;
-  const { rowCount } = await pool.query("select 1 from admins where email = $1", [s.email]);
-  return rowCount ? s.email : null;
+  if (!s) return false;
+  const hash = await getPasswordHash();
+  return !!hash && s.pv === passwordStamp(hash);
 }
 
 /* ===== Помощники ===== */
-class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+class HttpError extends Error { constructor(status, msg, headers) { super(msg); this.status = status; this.headers = headers; } }
 function send(res, status, data, headers = {}) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers });
   res.end(data === undefined ? "" : JSON.stringify(data));
@@ -145,7 +186,7 @@ const loginTries = new Map();
 
 async function api(req, res, url) {
   const p = url.pathname, m = req.method;
-  const needAdmin = async () => { const a = await currentAdmin(req); if (!a) throw new HttpError(401, "Нужно войти в админку"); return a; };
+  const needAdmin = async () => { if (!(await currentAdmin(req))) throw new HttpError(401, "Нужно войти в админку"); };
 
   if (p === "/api/site" && m === "GET") return send(res, 200, await getSite());
   if (p === "/api/site" && m === "PUT") {
@@ -163,8 +204,18 @@ async function api(req, res, url) {
     return send(res, 200, rows);
   }
 
+  if (p === "/api/health" && m === "GET") {
+    await pool.query("select 1");
+    return send(res, 200, { ok: true });
+  }
+
   if (p === "/api/bookings" && m === "POST") {
-    const admin = !!(await currentAdmin(req));
+    const admin = await currentAdmin(req);
+    if (!admin) {
+      const ip = clientIp(req), wait = bookingLimit.blocked(ip);
+      if (wait) throw new HttpError(429, "Слишком много заявок с вашего устройства. Позвоните нам, и мы всё оформим.", { "Retry-After": String(wait) });
+      bookingLimit.hit(ip);
+    }
     const site = await getSite();
     const b = await cleanBooking(await readJson(req), admin, site);
     const id = crypto.randomBytes(3).toString("hex").toUpperCase() + Date.now().toString(36).slice(-3).toUpperCase();
@@ -202,20 +253,23 @@ async function api(req, res, url) {
   }
 
   if (p === "/api/login" && m === "POST") {
-    const ip = req.socket.remoteAddress, now = Date.now();
-    const tries = (loginTries.get(ip) || []).filter(t => now - t < 10 * 60e3);
-    if (tries.length >= 10) throw new HttpError(429, "Слишком много попыток. Подождите 10 минут.");
-    const { email, password } = await readJson(req);
-    const row = (await pool.query("select * from admins where email = lower($1)", [str(email, 200)])).rows[0];
-    if (!row || !checkPassword(String(password || ""), row.password_hash)) {
-      tries.push(now); loginTries.set(ip, tries);
-      throw new HttpError(401, "Неверная почта или пароль");
+    const ip = clientIp(req);
+    const wait = loginLimit.blocked(ip);
+    if (wait) throw new HttpError(429, `Слишком много попыток входа. Попробуйте через ${Math.ceil(wait / 60)} мин.`, { "Retry-After": String(wait) });
+    const { password } = await readJson(req, 10e3);
+    const hash = await getPasswordHash();
+    if (!hash || !checkPassword(String(password || "").slice(0, 200), hash)) {
+      const n = loginLimit.hit(ip);
+      // Задержка растёт с числом ошибок; при массовом переборе со многих адресов — ещё больше
+      await sleep(Math.min(5000, 400 * n) + (loginGlobal.hit("all") > 50 ? 3000 : 0));
+      const left = 5 - n;
+      throw new HttpError(401, left > 0 ? `Неверный пароль. Осталось попыток: ${left}.` : "Неверный пароль. Вход заблокирован на 15 минут.");
     }
-    loginTries.delete(ip);
-    return send(res, 200, { email: row.email }, { "Set-Cookie": sessionCookie(makeToken(row.email), SESSION_DAYS * 86400) });
+    loginLimit.reset(ip);
+    return send(res, 200, { ok: true }, { "Set-Cookie": sessionCookie(makeToken(passwordStamp(hash)), SESSION_DAYS * 86400) });
   }
   if (p === "/api/logout" && m === "POST") return send(res, 204, undefined, { "Set-Cookie": sessionCookie("", 0) });
-  if (p === "/api/me" && m === "GET") return send(res, 200, { email: await needAdmin() });
+  if (p === "/api/me" && m === "GET") { await needAdmin(); return send(res, 200, { ok: true }); }
 
   if (p === "/api/upload" && m === "POST") {
     await needAdmin();
@@ -259,8 +313,17 @@ const server = http.createServer(async (req, res) => {
   try { await api(req, res, url); }
   catch (e) {
     if (!e.status) console.error(e);
-    if (!res.headersSent) send(res, e.status || 500, { error: e.status ? e.message : "Внутренняя ошибка сервера" });
+    if (!res.headersSent) send(res, e.status || 500, { error: e.status ? e.message : "Внутренняя ошибка сервера" }, e.headers);
   }
+});
+
+// Корректная остановка (docker stop / systemd): дожидаемся текущих запросов
+let stopping = false;
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
+  if (stopping) return; stopping = true;
+  console.log("Останавливаемся…");
+  server.close(() => pool.end().finally(() => process.exit(0)));
+  setTimeout(() => process.exit(0), 10000).unref();
 });
 
 migrate()

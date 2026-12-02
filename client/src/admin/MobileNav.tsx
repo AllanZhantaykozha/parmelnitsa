@@ -17,7 +17,7 @@ const ic = {
 const Ic = ({ name }: { name: keyof typeof ic }) => <svg viewBox="0 0 24 24" aria-hidden="true">{ic[name]}</svg>;
 
 /* Нижняя панель вкладок для телефона */
-export default function MobileNav({ newCount, user, onLogout }: { newCount: number; user: string; onLogout: () => void }) {
+export default function MobileNav({ newCount, onLogout }: { newCount: number; onLogout: () => void }) {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   const inMore = MORE.some(m => loc.pathname.startsWith(m.to));
@@ -48,7 +48,6 @@ export default function MobileNav({ newCount, user, onLogout }: { newCount: numb
               {MORE.map(m => <NavLink key={m.to} to={m.to}>{m.label}</NavLink>)}
             </nav>
             <div className="sheet-foot">
-              <span className="muted">{user}</span>
               <a href="/" target="_blank" rel="noopener">Открыть сайт</a>
               <button type="button" onClick={onLogout}>Выйти</button>
             </div>

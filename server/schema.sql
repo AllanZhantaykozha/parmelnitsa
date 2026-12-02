@@ -24,10 +24,11 @@ create table if not exists bookings (
 );
 create index if not exists bookings_date_idx on bookings (date);
 
-create table if not exists admins (
-  email text primary key,
+-- Пароль администратора (одна строка). Вход в админку — только по паролю.
+create table if not exists admin_auth (
+  id int primary key default 1 check (id = 1),
   password_hash text not null,
-  created_at timestamptz not null default now()
+  updated_at timestamptz not null default now()
 );
 
 -- Защита от двойного бронирования (с учётом перехода через полночь)
