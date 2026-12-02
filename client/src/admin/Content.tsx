@@ -218,7 +218,6 @@ export function Settings() {
             <Field label="На сколько дней вперёд можно бронировать" path="booking.daysAhead" kind="num" max={90} />
             <Field label="Варианты длительности, часов" path="booking.durations" kind="numlist" hint="Через запятую: 2, 3, 4, 5, 6" />
           </div>
-          <Check label="После заявки открывать у гостя WhatsApp с готовым сообщением администратору" path="booking.whatsappOnSubmit" />
         </div>
         <div className="panel">
           <h2>Резервная копия</h2>

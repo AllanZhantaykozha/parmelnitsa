@@ -16,7 +16,7 @@ export type Site = {
   rooms: Room[];
   extras: Extra[];
   reviews: Review[];
-  booking: { daysAhead: number; durations: number[]; whatsappOnSubmit: boolean };
+  booking: { daysAhead: number; durations: number[] };
 };
 
 export type Status = "new" | "confirmed" | "done" | "cancelled" | "blocked";

@@ -40,7 +40,6 @@ module.exports = {
   reviews: [],
   booking: {
     daysAhead: 14,
-    durations: [2, 3, 4, 5, 6],
-    whatsappOnSubmit: true
+    durations: [2, 3, 4, 5, 6]
   }
 };

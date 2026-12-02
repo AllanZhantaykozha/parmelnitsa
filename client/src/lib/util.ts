@@ -1,4 +1,4 @@
-import type { Booking, Busy, Site, Status } from "./types";
+import type { Busy, Status } from "./types";
 
 export const pad = (n: number) => String(n).padStart(2, "0");
 export const dkey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -61,14 +61,6 @@ export function rangeFree(set: Set<number>, date: string, start: number, dur: nu
   return true;
 }
 
-export function bookingMessage(site: Site, b: Pick<Booking, "id" | "room" | "date" | "start" | "dur" | "guests" | "extras" | "total" | "name" | "phone" | "comment">) {
-  const r = site.rooms.find(x => x.id === b.room);
-  const ex = site.extras.filter(e => b.extras.includes(e.id)).map(e => e.name).join(", ") || "—";
-  return `*Новая бронь — ${site.brand.name}*\n` +
-    `Сауна: ${r ? r.name : b.room}\nДата: ${dmy(b.date)}\nВремя: ${timeRange(b.start, b.dur)} (${b.dur} ч)\n` +
-    `Гостей: ${b.guests}\nДоп.: ${ex}\nСумма: ${money(b.total)}\n\n` +
-    `Имя: ${b.name}\nТелефон: ${fmtPhone(b.phone)}\n` + (b.comment ? `Комментарий: ${b.comment}\n` : "") + `№ ${b.id}`;
-}
 
 // Сжимает фото перед загрузкой
 export function resizeImage(file: File, max = 1600, q = 0.82): Promise<Blob> {

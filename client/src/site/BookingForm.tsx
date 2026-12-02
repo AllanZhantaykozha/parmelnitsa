@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../lib/api";
 import type { Busy, Room, Site } from "../lib/types";
 import {
-  MON, MONF, WD, addDays, bookingMessage, busyHours, dayNum, dmy, hoursWord, maskPhone, money,
-  normPhone, nowAbs, pad, parseDate, rangeFree, timeRange, today, waLink
+  MON, MONF, WD, addDays, busyHours, dayNum, dmy, hoursWord, maskPhone, money,
+  normPhone, nowAbs, pad, parseDate, rangeFree, timeRange, today
 } from "../lib/util";
 import { Icon } from "./icons";
 import { Checkbox } from "../ui/Checkbox";
 
 export type Sel = { room: string; date: string; dur: number; start: number | null; guests: number; extras: string[] };
-type Done = { id: string; total: number; wa: string; room: string; date: string; start: number; dur: number; guests: number };
+type Done = { id: string; total: number; room: string; date: string; start: number; dur: number; guests: number };
 
 const CONTACT_KEY = "pm_contact";
 
@@ -66,9 +66,7 @@ export default function BookingForm({ site, rooms, busy, sel, setSel, notice, se
     const input = { room: room.id, date: sel.date, start: sel.start, dur: sel.dur, guests: sel.guests, extras: sel.extras, name: name.trim(), phone: digits, comment: comment.trim() };
     try {
       const r = await api.createBooking(input);
-      const wa = waLink(site.brand.whatsapp, bookingMessage(site, { ...input, id: r.id, total: r.total }));
-      if (site.booking.whatsappOnSubmit) window.open(wa, "_blank");
-      setDone({ id: r.id, total: r.total, wa, room: room.name, date: sel.date, start: sel.start, dur: sel.dur, guests: sel.guests });
+      setDone({ id: r.id, total: r.total, room: room.name, date: sel.date, start: sel.start, dur: sel.dur, guests: sel.guests });
       setSel({ ...sel, start: null }); setComment("");
       onBooked();
     } catch (e) {
@@ -183,7 +181,7 @@ export default function BookingForm({ site, rooms, busy, sel, setSel, notice, se
             </dl>
             <div className="total"><span>Итого</span><b>{ready ? money(total) : "—"}</b></div>
             <button className="btn btn-main" type="button" disabled={!ready || sending} onClick={submit}>{sending ? "Отправляем…" : "Отправить заявку"}</button>
-            <p className="note">Оплата на месте. Администратор подтвердит бронь в WhatsApp.</p>
+            <p className="note">Оплата на месте. Администратор свяжется с вами для подтверждения.</p>
           </aside>
         </div>
       </div>
@@ -198,15 +196,14 @@ export default function BookingForm({ site, rooms, busy, sel, setSel, notice, se
           <div className="box">
             <div className="ok"><Icon name="check" /></div>
             <h3 id="mTitle">Заявка отправлена</h3>
-            <p className="muted">Администратор подтвердит бронь в WhatsApp. Если сообщение не открылось автоматически, нажмите «Отправить в WhatsApp».</p>
+            <p className="muted">Мы получили вашу заявку. Администратор свяжется с вами по телефону или в WhatsApp, чтобы подтвердить бронь.</p>
             <dl>
               <dt>Сауна</dt><dd>{done.room}</dd><dt>Дата</dt><dd>{dmy(done.date)}</dd>
               <dt>Время</dt><dd>{timeRange(done.start, done.dur)}</dd><dt>Гостей</dt><dd>{done.guests}</dd>
               <dt>Сумма</dt><dd><b>{money(done.total)}</b></dd><dt>Номер</dt><dd>{done.id}</dd>
             </dl>
             <div className="m-btns">
-              <button ref={closeRef} className="btn btn-ghost" type="button" onClick={() => setDone(null)}>Готово</button>
-              <a className="btn btn-main" href={done.wa} target="_blank" rel="noopener">Отправить в WhatsApp</a>
+              <button ref={closeRef} className="btn btn-main" type="button" onClick={() => setDone(null)}>Готово</button>
             </div>
           </div>
         </div>
