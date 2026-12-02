@@ -1,0 +1,14 @@
+{
+  "name": "parmelnitsa-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Сервер сайта «Пармельница»: API бронирований и админки на PostgreSQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "create-admin": "node create-admin.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  }
+}

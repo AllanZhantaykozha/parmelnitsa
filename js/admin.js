@@ -67,7 +67,7 @@
     $("sideBrand").textContent = site.brand.name;
     $("modeBadge").textContent = S.mode === "demo"
       ? "Демо-режим: данные хранятся только в этом браузере"
-      : "Подключено к базе Supabase";
+      : "Подключено к базе PostgreSQL";
     route();
   }
   function showLogin(msg) {

@@ -52,10 +52,9 @@
     $("heroSub").textContent = site.hero.subtitle;
     const minPrice = Math.min(...rooms().map(r => r.price));
     $("heroFacts").innerHTML =
-      (b.rating ? `<li><b>${esc(b.rating)}</b>${esc(b.ratingCount)} оценок</li>` : "") +
-      (isFinite(minPrice) ? `<li><b>от ${esc(U.fmt(minPrice))}</b>за час</li>` : "") +
-      `<li><b>24/7</b>${esc(b.address)}</li>`;
-
+      (b.rating ? `<li><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z"/></svg><b>${esc(b.rating)}</b> · ${esc(b.ratingCount)} оценок</li>` : "") +
+      `<li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(b.hours.split(",")[0])}</li>` +
+      (isFinite(minPrice) ? `<li>от <b>${esc(U.fmt(minPrice))}</b>/час</li>` : "");
     $("roomList").innerHTML = rooms().map(r => `
       <article class="room">
         <div class="gal" data-room="${esc(r.id)}">${galleryMain(r, 0)}${r.photos && r.photos.length > 1 ? `<div class="thumbs">${r.photos.map((p, i) => `<button type="button" class="${i ? "" : "on"}" data-i="${i}" aria-label="Фото ${i + 1}"><img src="${esc(p)}" alt=""></button>`).join("")}</div>` : ""}</div>
@@ -241,7 +240,7 @@
     const btn = $("submit");
     btn.disabled = true; btn.textContent = "Отправляем…";
     let saved = true;
-    try { await S.createBooking(b); }
+    try { const r = await S.createBooking(b); if (r && r.total != null) b.total = r.total; }
     catch (e) {
       if (e.code === "slot_taken") {
         await loadBusy(); st.start = null; renderBooking(); renderLive();

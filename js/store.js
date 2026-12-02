@@ -1,5 +1,5 @@
 /* Общие утилиты и слой данных.
-   Два режима: демо (localStorage) и Supabase (если заданы ключи в config.js). */
+   Два режима: демо (localStorage, для GitHub Pages) и сервер с PostgreSQL (папка server/). */
 (function () {
   const C = window.PM_CONFIG || {};
 
@@ -109,7 +109,7 @@
     async getSite() { return withDefaults(LS.get("pm_site", null)); },
     async saveSite(site) {
       try { LS.set("pm_site", site); }
-      catch (e) { throw new Error("Браузер не может сохранить столько данных. Удалите часть фото или подключите Supabase."); }
+      catch (e) { throw new Error("Браузер не может сохранить столько данных. Удалите часть фото или запустите сайт через сервер с базой."); }
     },
     bookings() {
       if (!LS.get("pm_seeded", false)) { LS.set("pm_bookings", seedBookings()); LS.set("pm_seeded", true); }
@@ -151,77 +151,44 @@
     async resetDemo() { localStorage.removeItem("pm_site"); localStorage.removeItem("pm_bookings"); localStorage.removeItem("pm_seeded"); }
   };
 
-  /* ===== Боевой режим: Supabase (REST, без SDK) ===== */
-  const URL_ = (C.SUPABASE_URL || "").replace(/\/$/, ""), KEY = C.SUPABASE_ANON_KEY;
-  const sess = () => LS.get("pm_sb_session", null);
-
-  async function refresh() {
-    const s = sess();
-    if (!s || !s.refresh_token) return false;
-    const r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, {
-      method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh_token: s.refresh_token })
-    });
-    if (!r.ok) { localStorage.removeItem("pm_sb_session"); return false; }
-    const j = await r.json();
-    LS.set("pm_sb_session", { access_token: j.access_token, refresh_token: j.refresh_token, email: j.user && j.user.email });
-    return true;
-  }
-  async function api(path, opt = {}, retry = true) {
-    const s = sess();
-    const headers = { apikey: KEY, Authorization: "Bearer " + (s ? s.access_token : KEY), "Content-Type": "application/json", ...(opt.headers || {}) };
-    const r = await fetch(URL_ + path, { ...opt, headers });
-    if (r.status === 401 && retry && s) {
-      if (!(await refresh())) localStorage.removeItem("pm_sb_session");
-      return api(path, opt, false);
-    }
+  /* ===== Боевой режим: свой сервер с PostgreSQL (папка server/) ===== */
+  const API = C.API_URL;
+  const token = () => localStorage.getItem("pm_api_token");
+  async function call(method, path, body, raw) {
+    const headers = {};
+    if (token()) headers.Authorization = "Bearer " + token();
+    if (body !== undefined && !raw) headers["Content-Type"] = "application/json";
+    if (raw) headers["Content-Type"] = body.type;
+    let r;
+    try { r = await fetch(API + path, { method, headers, body: body === undefined ? undefined : raw ? body : JSON.stringify(body) }); }
+    catch (e) { throw new Error("Сервер недоступен. Проверьте, что он запущен."); }
     const text = await r.text();
+    const data = text ? JSON.parse(text) : null;
     if (!r.ok) {
-      if (text.includes("slot_taken")) throw slotTaken();
-      const e = new Error("Ошибка сервера (" + r.status + "): " + text.slice(0, 200)); e.status = r.status; throw e;
+      if (r.status === 409 && data && data.error === "slot_taken") throw slotTaken();
+      if (r.status === 401 && path !== "/login") localStorage.removeItem("pm_api_token");
+      const e = new Error((data && data.error) || "Ошибка сервера (" + r.status + ")"); e.status = r.status; throw e;
     }
-    return text ? JSON.parse(text) : null;
+    return data;
   }
 
-  const remote = {
-    mode: "supabase",
-    async getSite() {
-      const rows = await api("/rest/v1/site?id=eq.1&select=data");
-      return withDefaults(rows && rows[0] ? rows[0].data : null);
-    },
-    async saveSite(site) {
-      await api("/rest/v1/site", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: 1, data: site }) });
-    },
-    async getBusy(from, to) { return (await api("/rest/v1/rpc/busy_slots", { method: "POST", body: JSON.stringify({ d_from: from, d_to: to }) })) || []; },
-    async createBooking(b) {
-      await api("/rest/v1/bookings", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(b) });
-    },
-    async listBookings() { return (await api("/rest/v1/bookings?select=*&order=date.desc,start.desc&limit=5000")) || []; },
-    async updateBooking(id, patch) {
-      await api("/rest/v1/bookings?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(patch) });
-    },
-    async deleteBooking(id) { await api("/rest/v1/bookings?id=eq." + encodeURIComponent(id), { method: "DELETE" }); },
-    async uploadImage(file) {
-      const blob = await util.resizeImage(file);
-      const name = Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + ".jpg";
-      const s = sess();
-      const r = await fetch(`${URL_}/storage/v1/object/photos/${name}`, {
-        method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + (s ? s.access_token : KEY), "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blob
-      });
-      if (!r.ok) throw new Error("Фото не загрузилось: " + (await r.text()).slice(0, 150));
-      return `${URL_}/storage/v1/object/public/photos/${name}`;
-    },
-    session() { return !!sess(); },
+  const server = {
+    mode: "server",
+    async getSite() { return withDefaults(await call("GET", "/site")); },
+    async saveSite(site) { await call("PUT", "/site", site); },
+    async getBusy(from, to) { return await call("GET", `/busy?from=${from}&to=${to}`); },
+    async createBooking(b) { return await call("POST", "/bookings", b); },
+    async listBookings() { return await call("GET", "/bookings"); },
+    async updateBooking(id, patch) { await call("PATCH", "/bookings/" + encodeURIComponent(id), patch); },
+    async deleteBooking(id) { await call("DELETE", "/bookings/" + encodeURIComponent(id)); },
+    async uploadImage(file) { return (await call("POST", "/upload", await util.resizeImage(file), true)).url; },
+    session() { return !!token(); },
     async login(email, password) {
-      const r = await fetch(`${URL_}/auth/v1/token?grant_type=password`, {
-        method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email, password })
-      });
-      if (!r.ok) throw new Error("Неверная почта или пароль");
-      const j = await r.json();
-      LS.set("pm_sb_session", { access_token: j.access_token, refresh_token: j.refresh_token, email });
+      const r = await call("POST", "/login", { email, password });
+      localStorage.setItem("pm_api_token", r.token);
     },
-    logout() { localStorage.removeItem("pm_sb_session"); }
+    logout() { localStorage.removeItem("pm_api_token"); }
   };
 
-  window.PM = { util, store: URL_ && KEY ? remote : local };
+  window.PM = { util, store: API ? server : local };
 })();
