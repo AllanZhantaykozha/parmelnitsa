@@ -37,7 +37,11 @@ export default function SiteApp() {
 
   const rooms = useMemo(() => (site ? site.rooms.filter(r => r.active) : []), [site]);
 
-  const goBook = () => document.getElementById("book")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  // На телефоне сразу показываем сетку времени, на компьютере — начало формы (итог виден сбоку)
+  const goBook = (toSlots = false) => {
+    const id = toSlots && matchMedia("(max-width: 720px)").matches ? "slotPick" : "book";
+    document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: id === "slotPick" ? "center" : "start" });
+  };
 
   // Клик по свободному часу в живом расписании
   const pickHour = (room: string, hour: number) => {
@@ -52,7 +56,7 @@ export default function SiteApp() {
     const max = rooms.find(r => r.id === room)?.max ?? sel.guests;
     setSel({ ...sel, room, date, dur, start: ok ? hour : null, guests: Math.min(sel.guests, max) });
     setNotice(ok ? "" : `С ${String(hour).padStart(2, "0")}:00 нет ${dur} свободных часов подряд.`);
-    goBook();
+    goBook(true);
   };
   const pickRoom = (room: string) => {
     const max = rooms.find(r => r.id === room)?.max ?? sel.guests;
@@ -78,6 +82,9 @@ export default function SiteApp() {
           </nav>
           <a className="nav-phone" href={"tel:+" + normPhone(b.phone)}>{b.phone}</a>
           <a className="btn btn-light" href="#book">Забронировать</a>
+          <a className="nav-call" href={"tel:+" + normPhone(b.phone)} aria-label={"Позвонить: " + b.phone}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a12 12 0 006.6 6.6l1.3-2 4 1.4v2.6a2 2 0 01-2.1 2A17 17 0 014.5 5.6a2 2 0 012.1-2.1z" /></svg>
+          </a>
         </div>
       </header>
       <main id="top">

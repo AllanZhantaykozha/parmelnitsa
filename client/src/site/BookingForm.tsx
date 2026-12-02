@@ -32,6 +32,21 @@ export default function BookingForm({ site, rooms, busy, sel, setSel, notice, se
   const set = busyHours(busy, room?.id || "");
   const total = room ? room.price * sel.dur + extras.filter(e => sel.extras.includes(e.id)).reduce((a, e) => a + Number(e.price), 0) : 0;
   const ready = sel.start !== null;
+  const [summaryInView, setSummaryInView] = useState(false);
+  const summaryRef = useRef<HTMLElement>(null);
+
+  // На телефоне нижняя панель не нужна, когда блок «Ваша бронь» уже на экране
+  useEffect(() => {
+    const el = summaryRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setSummaryInView(e.isIntersecting), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const goTo = (id: string, focus?: () => void) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (focus) setTimeout(focus, 450);
+  };
 
   useEffect(() => {
     if (!done) return;
@@ -128,12 +143,13 @@ export default function BookingForm({ site, rooms, busy, sel, setSel, notice, se
             <fieldset>
               <legend><span className="n">4</span>Время начала</legend>
               <div className="slots" id="slotPick">
-                {Array.from({ length: 24 }, (_, h) => {
-                  const a = base + h, off = a <= now || set.has(a);
+                {Array.from({ length: 24 }, (_, h) => h).filter(h => base + h > now).map(h => {
+                  const a = base + h, off = set.has(a);
                   const cls = h === sel.start ? " sel" : sel.start !== null && h > sel.start && h < sel.start + sel.dur ? " range" : "";
                   return <button key={h} type="button" className={"slot" + cls} disabled={off} onClick={() => pickStart(h)}>{pad(h)}:00</button>;
                 })}
               </div>
+              {base + 23 <= now && <p className="muted">На сегодня свободного времени не осталось — выберите другую дату.</p>}
               <p className="err" role="alert">{notice}</p>
             </fieldset>
 
@@ -157,7 +173,7 @@ export default function BookingForm({ site, rooms, busy, sel, setSel, notice, se
               </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset id="contactsStep">
               <legend><span className="n">6</span>Контакты</legend>
               <div className="two">
                 <label className="f"><span>Имя</span><input ref={nameRef} value={name} onChange={e => setName(e.target.value)} autoComplete="name" placeholder="Как к вам обращаться" /></label>
@@ -169,7 +185,7 @@ export default function BookingForm({ site, rooms, busy, sel, setSel, notice, se
             </fieldset>
           </form>
 
-          <aside className="summary" id="summary" aria-live="polite">
+          <aside className="summary" id="summary" ref={summaryRef} aria-live="polite">
             <h3>Ваша бронь</h3>
             <dl>
               <dt>Сауна</dt><dd>{room.name}</dd>
@@ -186,9 +202,14 @@ export default function BookingForm({ site, rooms, busy, sel, setSel, notice, se
         </div>
       </div>
 
-      <div className="mbar">
-        <div><small>{ready ? `${room.name}, ${timeRange(sel.start!, sel.dur)}` : "Выберите время"}</small><b>{ready ? money(total) : "—"}</b></div>
-        <a className="btn btn-main" href={ready ? "#summary" : "#book"}>{ready ? "Оформить" : "Забронировать"}</a>
+      <div className={"mbar" + (summaryInView || done ? " is-hidden" : "")} aria-hidden={summaryInView || !!done}>
+        {ready
+          ? <div><small>{room.name}, {timeRange(sel.start!, sel.dur)}</small><b>{money(total)}</b></div>
+          : <div><b className="mbar-hint">Выберите время</b><small>от {money(Math.min(...rooms.map(r => r.price)))}/час</small></div>}
+        <button className="btn btn-main" type="button"
+          onClick={() => ready ? goTo("contactsStep", () => (name.trim() ? phoneRef : nameRef).current?.focus()) : goTo("slotPick")}>
+          {ready ? "Оформить" : "Выбрать время"}
+        </button>
       </div>
 
       {done && (

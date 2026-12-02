@@ -25,6 +25,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 .links a{text-decoration:none;color:var(--muted);font-size:15px}
 .links a:hover{color:var(--text)}
 .nav-phone{text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.nav-call{display:none}
+.tl button span{display:none}
 
 /* ===== Кнопки ===== */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 22px;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;transition:filter .15s,transform .1s}
@@ -198,6 +200,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .m-btns{display:flex;gap:8px;margin-top:8px}
 .m-btns .btn{flex:1}
 @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 /* ===== Планшет и телефон ===== */
@@ -210,27 +213,81 @@ button,input,textarea,select{font:inherit;color:inherit}
   .rev-list{grid-template-columns:1fr}
 }
 @media (max-width:720px){
-  body{padding-bottom:80px}
+  html{scroll-padding-top:68px}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   .container{padding:0 16px}
-  .nav-in{height:56px}
+  .nav-in{height:56px;gap:12px}
   .nav .btn-light,.nav-phone{display:none}
-  .hero{padding:40px 0 32px}
+  .nav-call{display:grid;place-items:center;margin-left:auto;width:40px;height:40px;border-radius:50%;background:var(--accent);-webkit-tap-highlight-color:transparent}
+  .nav-call svg{width:20px;height:20px;fill:none;stroke:#1a0f05;stroke-width:2;stroke-linejoin:round}
+
+  /* Первый экран */
+  .hero{padding:32px 0 28px}
+  .hero h1{font-size:36px}
   .hero-sub{font-size:16px}
-  .live{padding:16px 14px 12px;margin-top:28px}
-  .lrow{grid-template-columns:1fr;gap:6px}
-  .tl{gap:2px}
-  .tl button{height:28px;border-radius:3px}
-  .axis{margin-left:0}
-  .block{padding-top:48px}
-  .rooms{grid-template-columns:1fr}
-  .dates{display:flex;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
-  .dates .opt{flex:0 0 62px}
+  .hero-facts li{font-size:13px;padding:6px 12px}
+
+  /* Живое расписание: 2 строки по 12 часов с номерами — удобно попадать пальцем */
+  .live{padding:16px 14px 14px;margin-top:24px;border-radius:16px}
+  .live-head{margin-bottom:12px}
+  .live-head h2{font-size:16px}
+  .lrow{grid-template-columns:1fr;gap:8px;margin-bottom:16px}
+  .lname{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .tl{grid-template-columns:repeat(12,1fr);gap:4px}
+  .tl button{height:36px;border-radius:7px;display:grid;place-items:center}
+  .tl button span{display:block;font-size:12px;color:var(--text);font-variant-numeric:tabular-nums;pointer-events:none}
+  .tl button.busy span{color:#6d6058;text-decoration:line-through}
+  .tl button.past span{color:var(--muted);opacity:.5}
+  .tl button.now{box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .axis{display:none}
+  .live-hint{margin-top:2px}
+
+  .block{padding-top:44px}
+  .h2{font-size:26px;margin-bottom:18px}
+
+  /* Сауны */
+  .rooms{grid-template-columns:1fr;gap:16px}
+  .room-b{padding:16px}
+  .room .btn{align-self:stretch;width:100%}
+
+  /* Бронирование */
+  .steps fieldset{margin-bottom:24px}
+  .steps legend{font-size:17px}
+  .dates{display:flex;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;margin:0 -16px;padding-left:16px;padding-right:16px;scroll-padding-left:16px;scroll-snap-type:x proximity}
+  .dates::-webkit-scrollbar{display:none}
+  .dates .opt{flex:0 0 64px;scroll-snap-align:start}
+  .seg .opt{flex:1 1 calc(50% - 4px);min-width:0}
   .slots{grid-template-columns:repeat(4,1fr)}
+  .slot{padding:12px 0;font-size:15px}
+  .counter{flex-wrap:wrap}
+  .counter small{flex:1 0 100%;text-align:right;margin-top:-6px}
   .two{grid-template-columns:1fr;gap:0}
+  .summary{border-radius:16px;padding:18px}
+  .summary .btn{padding:15px}
+
+  /* Отзывы и контакты */
   .rev-head{flex-direction:column;gap:4px}
-  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;gap:12px;background:rgba(20,16,13,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-  .mbar div{flex:1}
-  .mbar small{display:block;color:var(--muted);font-size:13px}
-  .mbar b{font-size:20px}
+  .c-btns{flex-direction:column}
+  .c-btns .btn{width:100%}
+  .map,.map iframe{min-height:260px}
+  .cdl{grid-template-columns:1fr;gap:2px}
+  .cdl dd{margin-bottom:10px}
+
+  .foot{padding:36px 0 24px}
+  .foot-in{flex-direction:column;align-items:flex-start;gap:6px;padding-top:20px}
   .foot-hours{margin-left:0}
+
+  /* Нижняя панель */
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;gap:12px;background:rgba(20,16,13,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));transition:transform .25s ease}
+  .mbar.is-hidden{transform:translateY(110%)}
+  .mbar div{flex:1;min-width:0}
+  .mbar small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbar b{font-size:20px;display:block}
+  .mbar .mbar-hint{font-size:16px}
+  .mbar .btn{padding:13px 18px}
+
+  /* Окно после заявки — снизу */
+  .modal{align-items:flex-end;padding:0}
+  .modal .box{max-width:none;border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));animation:sheet-up .25s ease-out}
+  .m-btns .btn{padding:15px}
 }

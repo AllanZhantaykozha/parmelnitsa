@@ -40,7 +40,7 @@ export function Hero({ site, rooms, busy, onPick }: { site: Site; rooms: Room[];
                     const cls = (past ? "past" : taken ? "busy" : "") + (a === now ? " now" : "");
                     return <button key={h} type="button" className={cls} disabled={past || taken || a === now}
                       title={`${pad(h)}:00`} aria-label={`${r.name}, ${pad(h)}:00 — ${past ? "прошло" : taken ? "занято" : "свободно"}`}
-                      onClick={() => onPick(r.id, h)} />;
+                      onClick={() => onPick(r.id, h)}><span>{h}</span></button>;
                   })}
                 </div>
               </div>
@@ -160,6 +160,7 @@ export function Contacts({ site }: { site: Site }) {
           </dl>
           <div className="c-btns">
             <a className="btn btn-main" href={waLink(b.whatsapp, "Здравствуйте! Вопрос по бронированию сауны.")} target="_blank" rel="noopener">Написать в WhatsApp</a>
+            <a className="btn btn-ghost" href={"tel:+" + normPhone(b.phone)}>Позвонить</a>
             <a className="btn btn-ghost" href={"https://2gis.kz/search/" + encodeURIComponent(q)} target="_blank" rel="noopener">Маршрут в 2ГИС</a>
           </div>
         </div>
