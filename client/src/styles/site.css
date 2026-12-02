@@ -26,7 +26,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .links a:hover{color:var(--text)}
 .nav-phone{text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
 .nav-call{display:none}
-.tl button span{display:none}
+.hero-cta{margin-top:6px;padding:14px 30px}
 
 /* ===== Кнопки ===== */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 22px;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;transition:filter .15s,transform .1s}
@@ -49,26 +49,6 @@ button,input,textarea,select{font:inherit;color:inherit}
 .hero-facts svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hero-facts svg.star{fill:var(--accent2);stroke:none}
 
-.live{margin:40px auto 0;max-width:1000px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 26px 18px}
-.live-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;gap:16px;flex-wrap:wrap}
-.live-head h2{font-size:17px}
-.live-legend{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:10px}
-.lg.free{background:#33291f;border:1px solid #4d3e30}
-.lg.busy{background:var(--busy)}
-.lrow{display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:center;margin-bottom:10px}
-.lname b{display:block}
-.lname small{font-size:13px;color:var(--muted)}
-.lname small.now-free{color:var(--ok)}
-.tl{display:grid;grid-template-columns:repeat(24,1fr);gap:3px}
-.tl button{height:36px;border:1px solid #4d3e30;border-radius:5px;background:#33291f;cursor:pointer;padding:0;transition:background .12s}
-.tl button:hover:not(:disabled){background:var(--accent);border-color:var(--accent)}
-.tl button:disabled{cursor:default}
-.tl button.busy{background:var(--busy);border-color:transparent}
-.tl button.past{background:transparent;border-color:rgba(58,47,37,.45);opacity:.6}
-.tl button.now{box-shadow:inset 0 -3px 0 var(--accent)}
-.axis{display:flex;justify-content:space-between;margin-left:198px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-.live-hint{font-size:12px;color:var(--muted);margin-top:10px}
 
 /* ===== Секции ===== */
 .block{padding:72px 0 0}
@@ -257,20 +237,6 @@ button,input,textarea,select{font:inherit;color:inherit}
   .hero-sub{font-size:16px}
   .hero-facts li{font-size:13px;padding:6px 12px}
 
-  /* Живое расписание: 2 строки по 12 часов с номерами — удобно попадать пальцем */
-  .live{padding:16px 14px 14px;margin-top:24px;border-radius:16px}
-  .live-head{margin-bottom:12px}
-  .live-head h2{font-size:16px}
-  .lrow{grid-template-columns:1fr;gap:8px;margin-bottom:16px}
-  .lname{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-  .tl{grid-template-columns:repeat(12,1fr);gap:4px}
-  .tl button{height:36px;border-radius:7px;display:grid;place-items:center}
-  .tl button span{display:block;font-size:12px;color:var(--text);font-variant-numeric:tabular-nums;pointer-events:none}
-  .tl button.busy span{color:#6d6058;text-decoration:line-through}
-  .tl button.past span{color:var(--muted);opacity:.5}
-  .tl button.now{box-shadow:inset 0 0 0 1.5px var(--accent)}
-  .axis{display:none}
-  .live-hint{margin-top:2px}
 
   .block{padding-top:44px}
   .h2{font-size:26px;margin-bottom:18px}

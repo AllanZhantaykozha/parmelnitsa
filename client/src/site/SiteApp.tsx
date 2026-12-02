@@ -43,21 +43,6 @@ export default function SiteApp() {
     document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: id === "slotPick" ? "center" : "start" });
   };
 
-  // Клик по свободному часу в живом расписании
-  const pickHour = (room: string, hour: number) => {
-    if (!site) return;
-    const set = busyHours(busy, room), date = today();
-    let dur = sel.dur;
-    if (!rangeFree(set, date, hour, dur)) {
-      const fit = site.booking.durations.filter(d => rangeFree(set, date, hour, d));
-      if (fit.length) dur = Math.max(...fit);
-    }
-    const ok = rangeFree(set, date, hour, dur);
-    const max = rooms.find(r => r.id === room)?.max ?? sel.guests;
-    setSel({ ...sel, room, date, dur, start: ok ? hour : null, guests: Math.min(sel.guests, max) });
-    setNotice(ok ? "" : `С ${String(hour).padStart(2, "0")}:00 нет ${dur} свободных часов подряд.`);
-    goBook(true);
-  };
   const pickRoom = (room: string) => {
     const max = rooms.find(r => r.id === room)?.max ?? sel.guests;
     const ok = sel.start !== null && rangeFree(busyHours(busy, room), sel.date, sel.start, sel.dur);
@@ -88,7 +73,7 @@ export default function SiteApp() {
         </div>
       </header>
       <main id="top">
-        <Hero site={site} rooms={rooms} busy={busy} onPick={pickHour} />
+        <Hero site={site} rooms={rooms} />
         <Rooms rooms={rooms} onBook={pickRoom} />
         <About site={site} />
         <BookingForm site={site} rooms={rooms} busy={busy} sel={sel} setSel={setSel}

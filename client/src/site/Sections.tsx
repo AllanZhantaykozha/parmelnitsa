@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { Busy, Room, Site } from "../lib/types";
-import { MONF, busyHours, dayNum, money, normPhone, nowAbs, pad, today, waLink } from "../lib/util";
+import type { Room, Site } from "../lib/types";
+import { money, normPhone, waLink } from "../lib/util";
 import { Icon, Star, featureIcons } from "./icons";
 
-/* ===== Первый экран с живым расписанием ===== */
-export function Hero({ site, rooms, busy, onPick }: { site: Site; rooms: Room[]; busy: Busy[]; onPick: (room: string, h: number) => void }) {
-  const b = site.brand, d = new Date(), now = nowAbs(), base = dayNum(today()) * 24;
+/* ===== Первый экран ===== */
+export function Hero({ site, rooms }: { site: Site; rooms: Room[] }) {
+  const b = site.brand;
   const minPrice = rooms.length ? Math.min(...rooms.map(r => r.price)) : 0;
   return (
     <section className="hero">
@@ -18,36 +18,7 @@ export function Hero({ site, rooms, busy, onPick }: { site: Site; rooms: Room[];
             <li><Icon name="clock" />{b.hours.split(",")[0]}</li>
             {minPrice > 0 && <li>от <b>{money(minPrice)}</b>/час</li>}
           </ul>
-        </div>
-
-        <div className="live" aria-labelledby="liveTitle">
-          <div className="live-head">
-            <h2 id="liveTitle">Свободное время сегодня, {d.getDate()} {MONF[d.getMonth()]}</h2>
-            <div className="live-legend"><span className="lg free" />свободно <span className="lg busy" />занято</div>
-          </div>
-          {rooms.map(r => {
-            const set = busyHours(busy, r.id);
-            let until = now; while (set.has(until)) until++;
-            return (
-              <div className="lrow" key={r.id}>
-                <div className="lname">
-                  <b>{r.name}</b>
-                  {set.has(now) ? <small>Занята до {pad(until % 24)}:00</small> : <small className="now-free">Свободна сейчас</small>}
-                </div>
-                <div className="tl">
-                  {Array.from({ length: 24 }, (_, h) => {
-                    const a = base + h, past = a < now, taken = set.has(a);
-                    const cls = (past ? "past" : taken ? "busy" : "") + (a === now ? " now" : "");
-                    return <button key={h} type="button" className={cls} disabled={past || taken || a === now}
-                      title={`${pad(h)}:00`} aria-label={`${r.name}, ${pad(h)}:00 — ${past ? "прошло" : taken ? "занято" : "свободно"}`}
-                      onClick={() => onPick(r.id, h)}><span>{h}</span></button>;
-                  })}
-                </div>
-              </div>
-            );
-          })}
-          <div className="axis" aria-hidden="true">{["00", "03", "06", "09", "12", "15", "18", "21", "24"].map(x => <span key={x}>{x}</span>)}</div>
-          <p className="live-hint">Нажмите на свободный час, чтобы начать бронирование с этого времени.</p>
+          <a className="btn btn-main hero-cta" href="#book">Забронировать</a>
         </div>
       </div>
     </section>
