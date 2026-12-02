@@ -1,0 +1,57 @@
+import { ApiError, api } from "../lib/api";
+import type { Booking, Status } from "../lib/types";
+import { STATUS, dmy, fmtPhone, money, timeRange, waLink } from "../lib/util";
+import { useAdmin } from "./context";
+
+export default function BookingTable({ list, compact }: { list: Booking[]; compact?: boolean }) {
+  const { site, reload, toast, openBooking, roomName } = useAdmin();
+
+  const setStatus = async (b: Booking, s: Status) => {
+    try { await api.updateBooking(b.id, { status: s }); await reload(); toast("Статус: " + STATUS[s]); }
+    catch (e) { toast(e instanceof ApiError && e.slotTaken ? "Нельзя: это время уже занято другой бронью" : (e as Error).message, true); }
+  };
+  const message = (b: Booking) => b.status === "cancelled"
+    ? `Здравствуйте, ${b.name}! К сожалению, бронь в «${site.brand.name}» на ${dmy(b.date)} ${timeRange(b.start, b.dur)} отменена. Можем предложить другое время.`
+    : `Здравствуйте, ${b.name}! Ваша бронь в «${site.brand.name}» подтверждена: ${roomName(b.room)}, ${dmy(b.date)}, ${timeRange(b.start, b.dur)}. Сумма ${money(b.total)}. Ждём вас по адресу: ${site.brand.city}, ${site.brand.address}.`;
+
+  return (
+    <div className="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Дата и время</th><th>Сауна</th><th>Клиент</th>
+            {!compact && <><th>Гостей</th><th>Доп.</th></>}
+            <th style={{ textAlign: "right" }}>Сумма</th><th>Статус</th><th />
+          </tr>
+        </thead>
+        <tbody>
+          {list.map(b => {
+            const blocked = b.status === "blocked";
+            const ex = site.extras.filter(e => b.extras.includes(e.id)).map(e => e.name).join(", ");
+            return (
+              <tr key={b.id}>
+                <td><b>{dmy(b.date)}</b><span className="sub">{timeRange(b.start, b.dur)} · {b.dur} ч</span></td>
+                <td>{roomName(b.room)}</td>
+                <td>{blocked ? <span className="muted">{b.comment || "Закрыто админом"}</span>
+                  : <>{b.name}<span className="sub">{fmtPhone(b.phone)}</span>{b.comment && <span className="sub">«{b.comment}»</span>}</>}</td>
+                {!compact && <><td>{blocked ? "" : b.guests}</td><td>{ex || <span className="muted">—</span>}</td></>}
+                <td className="num">{blocked ? "" : money(b.total)}</td>
+                <td>
+                  <select className="st-sel" value={b.status} aria-label={`Статус брони ${b.id}`} onChange={e => setStatus(b, e.target.value as Status)}>
+                    {(Object.keys(STATUS) as Status[]).map(k => <option key={k} value={k}>{STATUS[k]}</option>)}
+                  </select>
+                </td>
+                <td>
+                  <div className="acts">
+                    {!blocked && b.phone && <a className="btn btn-ghost btn-sm" href={waLink(b.phone, message(b))} target="_blank" rel="noopener" title="Написать клиенту в WhatsApp">WhatsApp</a>}
+                    <button className="btn btn-ghost btn-sm" type="button" onClick={() => openBooking(b)}>Изменить</button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
